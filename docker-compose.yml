@@ -1,0 +1,21 @@
+# SafeResolve_1 in Docker: SafeResolve's own image (saferesolve:dev, build it in ..\SafeResolve first) with BOTH
+# projects mounted. SafeResolve is mounted read-only and imported as a library; this project adds sr1/.
+# Start through scripts\run.ps1, which loads the key passphrases from ..\SafeResolve\.env into the PowerShell process
+# only; the names below without a value are passed through from that process and never written to a file.
+services:
+  sr1:
+    image: saferesolve:dev
+    working_dir: /sr1
+    volumes:
+      - ../SafeResolve:/app:ro                           # SafeResolve, unchanged (code + config)
+      - .:/sr1                                           # this project (its own state folder)
+      - ${SR_KEY_DIR:-~/.snowflake/keys}:/keys:ro         # key files, read-only
+    environment:
+      PYTHONPATH: /sr1:/app
+      SR_STATE_DIR: /sr1/state                           # incidents, logs, memory of THIS variant (kept apart)
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-AZQCONU-FE50922}
+      OLLAMA_HOST: http://host.docker.internal:11434      # Ollama runs on the Windows host
+      SR_READ_KEY_PATH:
+      SR_SANDBOX_KEY_PATH:
+      SR_READ_KEY_PASSPHRASE:
+      SR_SANDBOX_KEY_PASSPHRASE:

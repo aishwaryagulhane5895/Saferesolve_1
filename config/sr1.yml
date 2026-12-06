@@ -1,0 +1,20 @@
+# SafeResolve_1: SafeResolve with an investigation step and a second model for repair planning.
+# SafeResolve itself is imported unchanged; this file only adds what the extension needs.
+
+models:
+  # Every call except investigation and repair planning keeps SafeResolve's own model (config/harness.yml llm.model).
+  repair: qwen2.5-coder:7b       # fits the 8 GB RTX 5060; qwen2.5-coder:14b (~8.5 GB) ran partly on the CPU and crashed
+  repair_temperature: 0.2
+  repair_num_predict: 1024
+
+investigation:
+  enabled: true
+  hypotheses: 3                  # top causes the repair model proposes, each with one read-only SQL check
+  clone_attempt: 9               # clone SR_SBX_<incident>_9, kept apart from repair attempts 1-2; dropped afterwards
+  max_tables: 12                 # queryable tables offered to the model (issue model, its upstream tables, sources)
+  max_columns_per_table: 25
+  row_cap: 50                    # rows a check may return (LIMIT added by code)
+  statement_timeout_seconds: 60
+  result_chars: 1500             # result text kept per check (masked like the evidence)
+  # When no cause is confirmed: escalate with the three checks on the card (true), or still plan a repair (false).
+  escalate_when_none_confirmed: true
