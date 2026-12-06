@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="390" viewBox="0 0 680 390" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>SafeResolve models</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="390" fill="#FFFFFF"/>
+<rect x="30" y="40" width="150" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="105.0" y="67.0" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Diagnosis agent</text>
+<rect x="30" y="100" width="150" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="105.0" y="127.0" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Investigation</text>
+<rect x="30" y="160" width="150" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="105.0" y="187.0" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Repair agent</text>
+<rect x="30" y="220" width="150" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="105.0" y="247.0" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Reviewer steps</text>
+<rect x="270" y="30" width="390" height="240" rx="14" fill="none" stroke="#B4B2A9" stroke-width="0.8" stroke-dasharray="5 4"/>
+<text x="284" y="50" font-size="13" font-weight="600" fill="#2C2C2A">Ollama · local GPU · no hosted model</text>
+<rect x="290" y="62" width="170" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="375.0" y="84" text-anchor="middle" font-size="14" font-weight="600" fill="#712B13">qwen3:8b</text>
+<text x="375.0" y="102" text-anchor="middle" font-size="12" fill="#993C1D">thinking off</text>
+<rect x="290" y="172" width="170" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="375.0" y="194" text-anchor="middle" font-size="14" font-weight="600" fill="#712B13">qwen2.5-coder:7b</text>
+<text x="375.0" y="212" text-anchor="middle" font-size="12" fill="#993C1D">no thinking mode</text>
+<rect x="480" y="62" width="165" height="166" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="562.5" y="84" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Settings</text>
+<text x="562.5" y="108" text-anchor="middle" font-size="12" fill="#5F5E5A">temperature 0.2</text>
+<text x="562.5" y="128" text-anchor="middle" font-size="12" fill="#5F5E5A">seed 42</text>
+<text x="562.5" y="148" text-anchor="middle" font-size="12" fill="#5F5E5A">context 16k tokens</text>
+<text x="562.5" y="168" text-anchor="middle" font-size="12" fill="#5F5E5A">answer ≤ 1024 tokens</text>
+<text x="562.5" y="188" text-anchor="middle" font-size="12" fill="#5F5E5A">timeout 120 s</text>
+<path d="M180 62 L288 90" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M180 122 L288 196" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M180 182 L288 200" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M180 242 L288 204" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<text x="30" y="300" text-anchor="start" font-size="12" fill="#5F5E5A">Every call (agent/llm.py run_call):</text>
+<rect x="30" y="312" width="95" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="77.5" y="334" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">1 Fit</text>
+<text x="77.5" y="352" text-anchor="middle" font-size="12" fill="#534AB7">fits context</text>
+<rect x="137" y="312" width="95" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="184.5" y="334" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">2 Invoke</text>
+<text x="184.5" y="352" text-anchor="middle" font-size="12" fill="#534AB7">via LangChain</text>
+<path d="M125 340 L135 340" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="244" y="312" width="95" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="291.5" y="334" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">3 Stop?</text>
+<text x="291.5" y="352" text-anchor="middle" font-size="12" fill="#534AB7">not cut off</text>
+<path d="M232 340 L242 340" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="351" y="312" width="95" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="398.5" y="334" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">4 Parse</text>
+<text x="398.5" y="352" text-anchor="middle" font-size="12" fill="#534AB7">one JSON</text>
+<path d="M339 340 L349 340" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="458" y="312" width="95" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="505.5" y="334" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">5 Retry</text>
+<text x="505.5" y="352" text-anchor="middle" font-size="12" fill="#534AB7">once</text>
+<path d="M446 340 L456 340" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="565" y="312" width="95" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="612.5" y="334" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">6 Bill</text>
+<text x="612.5" y="352" text-anchor="middle" font-size="12" fill="#534AB7">usage, budget</text>
+<path d="M553 340 L563 340" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+</svg>

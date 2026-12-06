@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="420" viewBox="0 0 680 420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>SafeResolve investigation</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="420" fill="#FFFFFF"/>
+<rect x="30" y="40" width="130" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="95.0" y="62" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">Diagnosis</text>
+<text x="95.0" y="80" text-anchor="middle" font-size="12" fill="#0F6E56">valid</text>
+<rect x="190" y="40" width="150" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="265.0" y="62" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">CODE fault and</text>
+<text x="265.0" y="80" text-anchor="middle" font-size="12" fill="#534AB7">its SQL changed?</text>
+<rect x="370" y="40" width="140" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="440.0" y="62" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">Confirmed by code</text>
+<text x="440.0" y="80" text-anchor="middle" font-size="12" fill="#0F6E56">no clone, no query</text>
+<rect x="530" y="40" width="125" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="592.5" y="62" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">Repair agent</text>
+<text x="592.5" y="80" text-anchor="middle" font-size="12" fill="#0F6E56">context</text>
+<path d="M160 68 L188 68" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M340 68 L368 68" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M510 68 L528 68" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<text x="354" y="60" text-anchor="middle" font-size="12" fill="#5F5E5A">yes</text>
+<text x="276" y="126" text-anchor="start" font-size="12" fill="#5F5E5A">no</text>
+<rect x="190" y="150" width="150" height="74" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="265.0" y="172" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Clone</text>
+<text x="265.0" y="190" text-anchor="middle" font-size="12" fill="#534AB7">SR_SBX_*_9</text>
+<text x="265.0" y="208" text-anchor="middle" font-size="12" fill="#534AB7">views rebuilt</text>
+<rect x="370" y="150" width="150" height="74" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="445.0" y="172" text-anchor="middle" font-size="14" font-weight="600" fill="#712B13">Qwen2.5-Coder</text>
+<text x="445.0" y="190" text-anchor="middle" font-size="12" fill="#993C1D">up to 3 causes</text>
+<text x="445.0" y="208" text-anchor="middle" font-size="12" fill="#993C1D">one SELECT each</text>
+<rect x="370" y="270" width="150" height="74" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="445.0" y="292" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">SQL guard</text>
+<text x="445.0" y="310" text-anchor="middle" font-size="12" fill="#534AB7">SELECT only, allowed</text>
+<text x="445.0" y="328" text-anchor="middle" font-size="12" fill="#534AB7">tables, row cap</text>
+<rect x="190" y="270" width="150" height="74" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="265.0" y="292" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Run on clone</text>
+<text x="265.0" y="310" text-anchor="middle" font-size="12" fill="#534AB7">rule checked</text>
+<text x="265.0" y="328" text-anchor="middle" font-size="12" fill="#534AB7">by code</text>
+<rect x="530" y="270" width="125" height="92" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="592.5" y="292" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Outcome</text>
+<text x="592.5" y="310" text-anchor="middle" font-size="12" fill="#5F5E5A">confirmed → plan</text>
+<text x="592.5" y="328" text-anchor="middle" font-size="12" fill="#5F5E5A">errors only → plan</text>
+<text x="592.5" y="346" text-anchor="middle" font-size="12" fill="#5F5E5A">refuted → escalate</text>
+<path d="M265 96 L265 148" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M340 187 L368 187" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M445 224 L445 268" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M370 307 L342 307" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M265 344 L265 380 L592 380 L592 364" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M592 270 L592 98" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<text x="600" y="190" text-anchor="start" font-size="12" fill="#5F5E5A">if planned</text>
+<text x="30" y="410" text-anchor="start" font-size="12" fill="#5F5E5A">The clone is always dropped afterwards · result saved as investigation.json</text>
+</svg>

@@ -1,0 +1,31 @@
+# Sandbox settings. enabled: false = plan review mode: a plan the policy gate allows goes to the card as PROPOSED
+# (not run), and a person approves or rejects it. The dbt section is still used: project_dir is the reviewed project
+# that Detect's code check compares with. The trial and verify settings are kept for a future repair sandbox.
+enabled: false
+dbt:
+  project_dir: host/olist_dbt          # the reviewed dbt project in version control ("last known good" code)
+  profiles_dir: host/olist_dbt
+  target: sandbox                      # profiles.yml target: SR_SANDBOX_USER, database = env SR_SANDBOX_DB
+  timeout_seconds: 900                 # per dbt command
+  refresh_views: true                  # first, rebuild every view in the clone (cloned views still name SR_PROD)
+trial:
+  preflight: true                      # executable, paths, profiles, target, key settings (names), role, schemas
+  check_isolation: true                # after the view rebuild: no view in the clone names another database
+  reproduce_fault: true                # the incident's failure must still fail in the clone before the repair
+  time_budget_seconds: 1800            # per attempt; exceeded = infrastructure failure, not re-planned
+verify:
+  core_tables: [CORE.FCT_ORDERS, CORE.FCT_ORDER_ITEMS, CORE.FCT_PAYMENTS, MARTS.MART_DAILY_REVENUE]
+  min_row_ratio: 0.95                  # a fix may not drop more than 5 % of rows in a core table (masking guard)
+  no_row_loss_test_kinds: [not_null, accepted_values, relationships]   # rows_kept: a failed value test may not
+                                       # be fixed by removing rows (tested model + tables built from it)
+  prod_checksum_schemas: [RAW, CORE, MARTS]
+  vitals_k: 3.5                        # same robust z threshold as Detect (config/vitals.yml)
+  final_build: true                    # last check: a full dbt build of the fixed project in the clone, no errors
+# Vital queries in the clone ({db} = sandbox database, {batch} = batch date literal); same definitions as
+# host/vitals.py (the archiver), so the verifier measures exactly what Detect compared.
+vital_sql:
+  batch_date: "select max(BATCH_DATE) from {db}.RAW.OLIST_LOAD_LOG"
+  gmv: "select GMV from {db}.MARTS.MART_DAILY_REVENUE where PURCHASE_DATE = {batch}"
+  average_order_value: "select AVERAGE_ORDER_VALUE from {db}.MARTS.MART_DAILY_REVENUE where PURCHASE_DATE = {batch}"
+  counted_orders: "select COUNTED_ORDERS from {db}.MARTS.MART_DAILY_REVENUE where PURCHASE_DATE = {batch}"
+  avg_item_price: "select avg(try_cast(PRICE as double)) from {db}.RAW.OLIST_ORDER_ITEMS where _BATCH_DATE = {batch}"

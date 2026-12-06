@@ -1,0 +1,38 @@
+# Context layer (saferesolve/context/): what each agent's task message is built from, in priority order, and how
+# many tokens each section may use. Tokens are estimated as characters / 3 (same rule as the evidence bundle).
+# The total must leave room for the system prompt, tool results and the answer inside llm.num_ctx (harness.yml).
+#
+# required: sections without which the agent is not called; the incident escalates as insufficient_evidence.
+# max_age_days: provenance timestamps older than this (relative to the incident) are flagged as stale.
+
+max_age_days: 3
+
+diagnosis:
+  total_tokens: 5600
+  required: [incident, evidence]
+  sections:                   # section: max tokens (order = priority; lower sections are cut first)
+    incident: 300
+    vitals: 300               # silent errors: flagged vitals and the model each is read from
+    code_facts: 200
+    evidence: 2600
+    dbt_model: 900
+    contract: 300
+    lineage: 250
+    memory: 300
+    lessons: 500              # shared lesson memory: approved fixes of SIMILAR past incidents (memory/lessons.py)
+
+repair:
+  total_tokens: 5200
+  required: [diagnosis, menu]
+  sections:
+    diagnosis: 300
+    vitals: 300
+    code_facts: 200
+    menu: 900
+    failure: 500              # the previous attempt's failure comes right after the menu
+    dbt_model: 900
+    contract: 400
+    lineage: 300
+    schema: 700               # live, read-only metadata of the issue table (Snowflake runs only)
+    memory: 300
+    lessons: 500              # shared lesson memory: approved fixes of SIMILAR past incidents (memory/lessons.py)

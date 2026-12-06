@@ -1,0 +1,6 @@
+# Policy gate settings: every plan is checked in code. A blocked plan escalates.
+max_steps: 8                      # also budgets.repair_max_steps in harness.yml
+must_end_with_check: true         # the last step must be a read-only check
+forbidden_param_text: "[;'\"`]|--|/\\*|\\b(drop|delete|truncate|alter|grant|insert|update|merge)\\b"
+production_names: "SR_PROD"       # a parameter naming production is refused
+must_include_fix_step: true      # a plan of read-only checks only is not a fix

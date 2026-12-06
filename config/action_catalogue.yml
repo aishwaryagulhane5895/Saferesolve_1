@@ -1,0 +1,75 @@
+# The fix menu: the closed list of repair actions. The model and the templates may only choose names from here;
+# code fills in the parameters. Every action carries its own post-check.
+#
+# classes     fault classes the action may be used for (policy gate: class fit)
+# params      name -> {type, required}; types: dbt_node | dbt_model (a model, never a test) | dbt_selector |
+#             date | identifier (a column name)
+# read_only   true = changes nothing (a check step)
+# enabled     false = listed but refused by the policy gate (reason in `note`)
+# impact      read_only (changes nothing) | reversible_in_clone (changes only the disposable clone) |
+#             needs_person (a person does it); shown on the card
+
+actions:
+  rerun_build:
+    impact: reversible_in_clone
+    classes: [SYSTEM]
+    params: {select: {type: dbt_selector, required: false}}
+    read_only: false
+    post_check: {check: dbt_build_passes, expected: "dbt build exits 0 in the sandbox"}
+
+  rerun_model:
+    impact: reversible_in_clone
+    classes: [SYSTEM, DATA]
+    params: {model: {type: dbt_model, required: true}}
+    read_only: false
+    post_check: {check: node_status_success, expected: "the model builds without error"}
+
+  revert_model_sql:
+    impact: reversible_in_clone
+    classes: [CODE]
+    params: {model: {type: dbt_model, required: true}}
+    read_only: false
+    post_check: {check: tests_pass_for_node, expected: "the model builds and all its tests pass"}
+
+  # A column name in one model's SQL is wrong (e.g. it reads a column that does not exist upstream). Code replaces
+  # that one identifier in the model's file in the sandbox copy, then rebuilds the model and everything below it.
+  # The policy gate checks `from` appears in the model's SQL and `to` is a real column of the model's parents
+  # (INFORMATION_SCHEMA on the incident snapshot). The model never writes SQL.
+  rename_column:
+    impact: reversible_in_clone
+    classes: [CODE]
+    params:
+      model: {type: dbt_model, required: true}
+      from: {type: identifier, required: true}
+      to: {type: identifier, required: true}
+    read_only: false
+    post_check: {check: tests_pass_for_node, expected: "the model and its children build and their tests pass"}
+
+  reload_batch:
+    impact: needs_person
+    classes: [SOURCE]
+    params: {batch_date: {type: date, required: true}}
+    read_only: false
+    enabled: false
+    note: "needs SR_SANDBOX_ROLE read access on OLIST_STAGE (open decision); SOURCE faults escalate meanwhile"
+    post_check: {check: load_log_has_batch, expected: "the load log has the batch with rows > 0"}
+
+  run_tests:
+    impact: read_only
+    classes: [SOURCE, DATA, CODE, SYSTEM]
+    params: {select: {type: dbt_selector, required: false}}
+    read_only: true
+    post_check: {check: tests_pass, expected: "every selected test passes"}
+
+# Rules baseline (used only without a model): the plan for each playbook rule. A rule without a template escalates.
+# {root_node} is filled from the incident. Every plan ends with a check step.
+templates:
+  R-SYS-FILE-LOCK:
+    - {action: rerun_build, purpose: "re-run the build now that the lock is released"}
+    - {action: run_tests, purpose: "confirm every test passes"}
+  R-SYS-CONNECTION:
+    - {action: rerun_build, purpose: "re-run the build now that the warehouse is reachable"}
+    - {action: run_tests, purpose: "confirm every test passes"}
+  R-CODE-COMPILE:
+    - {action: revert_model_sql, params: {model: "{root_node}"}, purpose: "restore the last version of the model that built"}
+    - {action: run_tests, params: {select: "{root_node}"}, purpose: "confirm the model and its tests pass"}

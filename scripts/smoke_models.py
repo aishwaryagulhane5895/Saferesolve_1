@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from saferesolve.agent.llm import LLMError, Usage, run_call  # noqa: E402
 from saferesolve.config import load_yaml  # noqa: E402
-from sr1.models import build_models, load_config  # noqa: E402
+from saferesolve.agent.models import build_models, load_config  # noqa: E402
 
 
 def main() -> int:

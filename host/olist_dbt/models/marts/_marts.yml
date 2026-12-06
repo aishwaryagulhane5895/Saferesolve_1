@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: mart_daily_revenue
+    description: Counted and cancelled orders, GMV, freight, delivered revenue and AOV by purchase date.
+    columns:
+      - name: purchase_date
+        description: Purchase date; the grain of this mart.
+        data_tests: [unique, not_null]
+      - name: gmv
+        description: Item price of orders not canceled or unavailable, in BRL.
+      - name: average_order_value
+        description: GMV divided by counted orders.
+  - name: mart_seller_performance
+    description: Orders, items, GMV, delivery days, late rate and review score per seller.
+    columns:
+      - name: seller_key
+        description: Points to dim_seller; the grain of this mart.
+        data_tests: [unique, not_null]
+      - name: late_rate
+        description: Late delivered orders divided by delivered orders.
+  - name: mart_customer_ltv
+    description: Orders, lifetime value and recency per person.
+    columns:
+      - name: customer_key
+        description: Points to dim_customer; the grain of this mart.
+        data_tests: [unique, not_null]
+      - name: lifetime_value
+        description: GMV of the person's counted orders, in BRL.
+      - name: days_since_last_order
+        description: Days from the person's last order to the latest purchase in the data (not today, so rebuilds are repeatable).
+
+exposures:
+  - name: finance_daily_revenue
+    type: dashboard
+    maturity: high
+    description: Daily revenue reporting for finance. Critical.
+    owner: {name: SafeResolve host team}
+    depends_on: [ref('mart_daily_revenue')]
+    config:
+      meta: {criticality: critical}
+  - name: seller_scorecard
+    type: dashboard
+    maturity: medium
+    owner: {name: SafeResolve host team}
+    depends_on: [ref('mart_seller_performance')]
+  - name: crm_customer_sync
+    type: application
+    maturity: medium
+    owner: {name: SafeResolve host team}
+    depends_on: [ref('mart_customer_ltv')]

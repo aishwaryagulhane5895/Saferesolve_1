@@ -1,0 +1,39 @@
+# Documentation the agents can search (search_docs tool). Pages are downloaded once by scripts/fetch_docs.py into
+# knowledge/docs/ and searched offline: no query ever leaves the machine, and a frozen corpus (its hash is logged)
+# gives reproducible runs. Only the domains below may be fetched. Add or remove pages here, then re-run the script.
+enabled: true
+corpus_dir: knowledge/docs
+results: 3                 # passages returned per search
+passage_chars: 900         # size of one passage
+allowed_domains: [docs.getdbt.com, docs.snowflake.com]
+
+pages:
+  dbt:
+    - https://docs.getdbt.com/docs/build/data-tests
+    - https://docs.getdbt.com/reference/resource-properties/data-tests
+    - https://docs.getdbt.com/docs/build/incremental-models
+    - https://docs.getdbt.com/docs/build/incremental-strategy
+    - https://docs.getdbt.com/docs/build/materializations
+    - https://docs.getdbt.com/docs/build/sources
+    - https://docs.getdbt.com/reference/resource-properties/freshness
+    - https://docs.getdbt.com/reference/dbt-jinja-functions/ref
+    - https://docs.getdbt.com/reference/dbt-jinja-functions/source
+    - https://docs.getdbt.com/reference/commands/build
+    - https://docs.getdbt.com/reference/node-selection/syntax
+    - https://docs.getdbt.com/reference/resource-configs/full_refresh
+    - https://docs.getdbt.com/reference/resource-configs/snowflake-configs
+    - https://docs.getdbt.com/guides/debug-errors
+  snowflake:
+    - https://docs.snowflake.com/en/user-guide/object-clone
+    - https://docs.snowflake.com/en/sql-reference/sql/create-clone
+    - https://docs.snowflake.com/en/sql-reference/sql/create-view
+    - https://docs.snowflake.com/en/sql-reference/identifiers-syntax
+    - https://docs.snowflake.com/en/sql-reference/data-types-datetime
+    - https://docs.snowflake.com/en/sql-reference/data-types-numeric
+    - https://docs.snowflake.com/en/sql-reference/functions/try_cast
+    - https://docs.snowflake.com/en/sql-reference/functions/to_timestamp
+    - https://docs.snowflake.com/en/sql-reference/functions/coalesce
+    - https://docs.snowflake.com/en/sql-reference/constructs/qualify
+    - https://docs.snowflake.com/en/sql-reference/sql/copy-into-table
+    - https://docs.snowflake.com/en/sql-reference/info-schema
+    - https://docs.snowflake.com/en/user-guide/data-time-travel

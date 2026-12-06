@@ -1,0 +1,17 @@
+# Long-term memory settings. The database lives in the state folder (git-ignored); the curated fix knowledge is
+# config/fix_knowledge.yml.
+db_file: memory.db                          # relative to SR_STATE_DIR (default: state/)
+semantic_file: fix_knowledge.yml            # relative to config/
+procedural:                                 # authored part: read-only at run time; hashed with every evaluation run
+  prompts: saferesolve/agent/prompts.py
+  playbook: config/playbook.yml
+  catalogue: config/action_catalogue.yml
+lookup:
+  revoke_after_reuse_failures: 2            # an episode is revoked after this many failed reuses
+search_incidents: {k: 3, max_chars: 1200}   # ~400 tokens (characters / 3)
+search_resolutions: {verified: 2, negative: 1, max_chars: 1800}
+search_fix_knowledge: {max_chars: 1500}
+procedures:
+  slots: [root_node, failing_test, batch_date]
+  revoke_after_failures: 2
+  tailor_max_chars: 2100                    # whole tailoring prompt (~700 tokens)

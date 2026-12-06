@@ -3,8 +3,8 @@ from saferesolve.agent.llm import ModelSettings, ScriptedModel, Usage
 from saferesolve.contracts import Diagnosis
 from saferesolve.services import CoreServices
 from saferesolve.store import IncidentStore
-from sr1 import reviewer
-from sr1.services import Sr1Services
+from saferesolve.agent import reviewer
+from saferesolve.services_sr1 import Sr1Services
 
 STATE = {"status": "escalated", "reason": "repair blocked by the policy gate: plan has 0 steps",
          "diagnosis": {"fault_class": "SOURCE", "root_node": None, "cause": "A raw file is missing.",
@@ -37,7 +37,8 @@ def test_steps_that_change_data_or_leak_are_dropped_and_a_template_fills_in():
                      {"step": "Re-deliver the file.", "why": "missing", "confirm": "present"}]}
     steps, source, _ = write(bad)                          # one usable step left: not enough
     assert source.startswith("template") and steps == reviewer.template("SOURCE")
-    assert reviewer.clean(bad["steps"]) == [{"step": "Re-deliver the file.", "why": "missing", "confirm": "present"}]
+    assert reviewer.clean(bad["steps"]) == [{"step": "Re-deliver the file.", "why": "missing", "confirm": "present",
+                                            "commands": []}]
 
 
 def test_a_model_failure_still_gives_the_reviewer_steps():
@@ -65,5 +66,6 @@ def test_the_card_gets_a_reviewer_section(tmp_path, monkeypatch):
     md = svc.store.path(inc, "card.md").read_text(encoding="utf-8")
     assert "## Steps for the reviewer" in md and "1. **Ask the source team" in md and "confirm: The file" in md
     card = svc.store.load(inc, "card.json")
-    assert card["status"] == "escalated" and len(card["reviewer_steps"]["steps"]) == 2
+    assert card["status"] == "escalated" and len(card["reviewer_steps"]["steps"]) == 3   # + decision (code)
     assert svc.store.load(inc, "reviewer_steps.json")["source"]
+

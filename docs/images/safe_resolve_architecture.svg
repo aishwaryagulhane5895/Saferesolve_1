@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="610" viewBox="0 0 680 610" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>SafeResolve architecture</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="610" fill="#FFFFFF"/>
+<rect x="20" y="20" width="640" height="120" rx="16" fill="none" stroke="#B4B2A9" stroke-width="0.8" stroke-dasharray="5 4"/>
+<text x="40" y="44" font-size="14" font-weight="600" fill="#2C2C2A">Host · Snowflake</text>
+<rect x="40" y="60" width="125" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="102.5" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Demo builder</text>
+<text x="102.5" y="100" text-anchor="middle" font-size="12" fill="#5F5E5A">plants a fault</text>
+<rect x="195" y="60" width="125" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="257.5" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">dbt pipeline</text>
+<text x="257.5" y="100" text-anchor="middle" font-size="12" fill="#5F5E5A">SR_PROD</text>
+<rect x="350" y="60" width="125" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="412.5" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Run archive</text>
+<text x="412.5" y="100" text-anchor="middle" font-size="12" fill="#5F5E5A">sealed, SHA-256</text>
+<rect x="505" y="60" width="125" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="567.5" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Snapshot, clone</text>
+<text x="567.5" y="100" text-anchor="middle" font-size="12" fill="#5F5E5A">read-only data</text>
+<path d="M165 88 L193 88" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M320 88 L348 88" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="20" y="170" width="640" height="230" rx="16" fill="none" stroke="#B4B2A9" stroke-width="0.8" stroke-dasharray="5 4"/>
+<text x="40" y="194" font-size="14" font-weight="600" fill="#2C2C2A">SafeResolve · LangGraph, saved after every step</text>
+<rect x="40" y="210" width="125" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="102.5" y="232" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Detect</text>
+<text x="102.5" y="250" text-anchor="middle" font-size="12" fill="#534AB7">verify archive</text>
+<rect x="195" y="210" width="125" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="257.5" y="232" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Context</text>
+<text x="257.5" y="250" text-anchor="middle" font-size="12" fill="#534AB7">evidence, guard</text>
+<rect x="350" y="210" width="125" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="412.5" y="232" text-anchor="middle" font-size="14" font-weight="600" fill="#712B13">Diagnosis agent</text>
+<text x="412.5" y="250" text-anchor="middle" font-size="12" fill="#993C1D">qwen3:8b</text>
+<rect x="505" y="210" width="125" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="567.5" y="232" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Validate</text>
+<text x="567.5" y="250" text-anchor="middle" font-size="12" fill="#534AB7">rules by code</text>
+<rect x="505" y="300" width="125" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="567.5" y="322" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Investigation</text>
+<text x="567.5" y="340" text-anchor="middle" font-size="12" fill="#534AB7">checks on clone</text>
+<rect x="350" y="300" width="125" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="412.5" y="322" text-anchor="middle" font-size="14" font-weight="600" fill="#712B13">Repair agent</text>
+<text x="412.5" y="340" text-anchor="middle" font-size="12" fill="#993C1D">qwen2.5-coder:7b</text>
+<rect x="195" y="300" width="125" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="257.5" y="322" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Policy gate</text>
+<text x="257.5" y="340" text-anchor="middle" font-size="12" fill="#534AB7">fix menu rules</text>
+<rect x="40" y="300" width="125" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="102.5" y="322" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Card, runbook</text>
+<text x="102.5" y="340" text-anchor="middle" font-size="12" fill="#534AB7">plan PROPOSED</text>
+<path d="M165 238 L193 238" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M320 238 L348 238" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M475 238 L503 238" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M567 266 L567 298" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M505 328 L477 328" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M350 328 L322 328" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M195 328 L167 328" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<text x="436" y="384" font-size="12" fill="#5F5E5A">invalid or blocked → escalated card</text>
+<path d="M412 116 L412 152 L102 152 L102 208" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M630 88 L648 88 L648 328 L632 328" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="20" y="430" width="640" height="120" rx="16" fill="none" stroke="#B4B2A9" stroke-width="0.8" stroke-dasharray="5 4"/>
+<text x="40" y="454" font-size="14" font-weight="600" fill="#2C2C2A">Person and memory · memory.db</text>
+<rect x="40" y="470" width="125" height="56" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
+<text x="102.5" y="492" text-anchor="middle" font-size="14" font-weight="600" fill="#633806">Person</text>
+<text x="102.5" y="510" text-anchor="middle" font-size="12" fill="#854F0B">approve / reject</text>
+<rect x="195" y="470" width="125" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="257.5" y="492" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">lessons</text>
+<text x="257.5" y="510" text-anchor="middle" font-size="12" fill="#0F6E56">semantic, learned</text>
+<rect x="350" y="470" width="125" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="412.5" y="492" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">fix knowledge</text>
+<text x="412.5" y="510" text-anchor="middle" font-size="12" fill="#0F6E56">semantic, curated</text>
+<path d="M102 356 L102 468" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M165 498 L193 498" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M257 470 L257 415 L412 415 L412 358" fill="none" stroke="#5F5E5A" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<text x="420" y="419" font-size="12" fill="#5F5E5A">context for similar incidents</text>
+<path d="M40 585 L70 585" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<text x="78" y="589" font-size="12" fill="#5F5E5A">flow, writes</text>
+<path d="M170 585 L200 585" fill="none" stroke="#5F5E5A" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<text x="208" y="589" font-size="12" fill="#5F5E5A">read as context</text>
+<rect x="330" y="577" width="14" height="14" rx="3" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="350" y="589" font-size="12" fill="#5F5E5A">local LLM on Ollama (no hosted model)</text>
+</svg>

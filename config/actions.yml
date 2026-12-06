@@ -1,0 +1,15 @@
+# Action modules (saferesolve/repair/actions/dbt/*.py and snowflake/*.py). A module not listed here, or with
+# enabled: false, is not offered to the Repair agent and is refused by the policy gate.
+# Tiers: T0 read-only · T1 rebuild · T2 one model's SQL · T3 raw rows of one table and one batch day · T4 a person.
+# Prechecks are read-only on the incident snapshot; the planned fix itself is never run by SafeResolve.
+
+limits:
+  max_t3_steps: 1                 # data-change steps per plan
+
+actions:
+  full_refresh:  {enabled: true}
+  retry_failed:  {enabled: true}
+  profile_batch: {enabled: true}
+  dedupe_batch:
+    enabled: true
+    max_removed_ratio: 0.5        # more duplicates than this share of the day's rows is not a double delivery

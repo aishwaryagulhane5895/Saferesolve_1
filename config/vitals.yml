@@ -1,0 +1,29 @@
+# Vitals baseline for Detect. Tune only on dev runs, never on held-out incidents.
+#
+# robust z = |x - median| / (1.4826 * max(MAD, mad_floor_share * |median|))
+# ANOMALY  = z > k on a stable vital (opens an incident); DEVIATION = z > k on any other vital (evidence only).
+
+window: 7                 # earlier eligible runs used for the baseline (newest first)
+min_history: 5            # fewer usable values -> INSUFFICIENT_HISTORY, never a guess
+k: 3.5                    # starting value (Iglewicz-Hoaglin); tune on dev warm-ups + dev incidents
+mad_floor_share: 0.05     # MAD floor as a share of |median| (flat series never divide by zero)
+
+stable:                   # vitals allowed to open an incident on their own
+  - gmv
+  - counted_orders
+  - average_order_value
+  - avg_item_price
+
+# Which earlier runs form the baseline of a run. First matching pattern wins.
+# Default (no match): earlier runs of the same pipeline.
+groups:
+  - pattern: '^SFBENCH_'          # Snowflake benchmark: every incident branches from the warm state,
+    history: '^SFBENCH_W\d+$'     # so its baseline is the 7 warm-up runs only (no incident leaks into another)
+# Where each vital is read from (host/vitals.py DEFINITIONS), as schema.table of the dbt project. Used by the context
+# layer to point a silent error (every test passed, vitals out of range) at the models that compute the vital.
+# rows_loaded.<table> is read from raw.<table> (the load log per raw table) without an entry here.
+computed_by:
+  gmv: marts.mart_daily_revenue
+  average_order_value: marts.mart_daily_revenue
+  counted_orders: marts.mart_daily_revenue
+  avg_item_price: raw.olist_order_items

@@ -1,0 +1,147 @@
+version: 2
+
+# Column descriptions follow the Kaggle dataset page "Brazilian E-Commerce Public Dataset by
+# Olist" (CC BY-NC-SA 4.0), reworded. Every source column is VARCHAR in RAW; typing is in staging.
+sources:
+  - name: olist
+    description: Olist Brazilian e-commerce data (Kaggle), as loaded into RAW. Every source column is VARCHAR.
+    # The target's own database (SR_PROD for dev / prod, the clone for the sandbox target), so a sandbox build
+    # reads the clone's raw tables and never production.
+    database: "{{ target.database }}"
+    schema: raw
+    config:
+      loaded_at_field: _loaded_at
+    tables:
+      - name: olist_orders
+        description: One row per order version; an order reappears when its status changes.
+        config: &daily
+          freshness:
+            warn_after: {count: 26, period: hour}
+            error_after: {count: 50, period: hour}
+        columns:
+          - name: order_id
+            description: Unique identifier of the order.
+          - name: customer_id
+            description: Key to the customers file. Each order has its own customer_id.
+          - name: order_status
+            description: Order status, e.g. delivered, shipped, canceled.
+          - name: order_purchase_timestamp
+            description: When the customer placed the order.
+          - name: order_approved_at
+            description: When the payment was approved.
+          - name: order_delivered_carrier_date
+            description: When the order was handed to the logistics partner.
+          - name: order_delivered_customer_date
+            description: When the customer actually received the order.
+          - name: order_estimated_delivery_date
+            description: Delivery date estimate shown to the customer at purchase.
+
+      - name: olist_order_items
+        description: One row per order line (order_item_id is the line number within the order).
+        config: *daily
+        columns:
+          - name: order_id
+            description: The order this line belongs to.
+          - name: order_item_id
+            description: Sequential number of the item within the order (1, 2, 3, ...).
+          - name: product_id
+            description: The product sold on this line.
+          - name: seller_id
+            description: The seller who fulfils this line.
+          - name: shipping_limit_date
+            description: Deadline for the seller to hand the item to the logistics partner.
+          - name: price
+            description: Item price in BRL.
+          - name: freight_value
+            description: Freight charged for this item in BRL; an order's freight is split across its items.
+
+      - name: olist_order_payments
+        description: One row per payment; an order can be paid in several parts (payment_sequential).
+        config: *daily
+        columns:
+          - name: order_id
+            description: The order being paid.
+          - name: payment_sequential
+            description: Sequence number when an order is paid with more than one method.
+          - name: payment_type
+            description: Method of payment, e.g. credit_card, boleto, voucher, debit_card.
+          - name: payment_installments
+            description: Number of instalments chosen by the customer.
+          - name: payment_value
+            description: Amount of this payment in BRL.
+
+      - name: olist_order_reviews
+        description: Customer reviews. review_id can repeat across orders.
+        config: *daily
+        columns:
+          - name: review_id
+            description: Identifier of the review.
+          - name: order_id
+            description: The order being reviewed.
+          - name: review_score
+            description: Satisfaction score from 1 to 5 given by the customer.
+          - name: review_comment_title
+            description: Title of the review comment, in Portuguese (often empty).
+          - name: review_comment_message
+            description: Review comment text, in Portuguese (often empty).
+          - name: review_creation_date
+            description: Date the satisfaction survey was sent to the customer.
+          - name: review_answer_timestamp
+            description: When the customer answered the survey.
+
+      - name: olist_customers
+        description: One row per customer_id; customer_unique_id identifies the person across orders.
+        config: *daily
+        columns:
+          - name: customer_id
+            description: Key to the orders file; a new one is issued for every order.
+          - name: customer_unique_id
+            description: Identifier of the person, stable across their orders.
+          - name: customer_zip_code_prefix
+            description: First five digits of the customer's zip code.
+          - name: customer_city
+            description: Customer city name.
+          - name: customer_state
+            description: Customer state (two-letter code).
+
+      - name: olist_products
+        description: Product catalogue snapshot. Column names keep the source misspelling "lenght".
+        columns:
+          - name: product_id
+            description: Unique identifier of the product.
+          - name: product_category_name
+            description: Product category, in Portuguese.
+          - name: product_name_lenght
+            description: Number of characters in the product name.
+          - name: product_description_lenght
+            description: Number of characters in the product description.
+          - name: product_photos_qty
+            description: Number of published product photos.
+          - name: product_weight_g
+            description: Product weight in grams.
+          - name: product_length_cm
+            description: Product length in centimetres.
+          - name: product_height_cm
+            description: Product height in centimetres.
+          - name: product_width_cm
+            description: Product width in centimetres.
+
+      - name: olist_sellers
+        description: Seller snapshot.
+        columns:
+          - name: seller_id
+            description: Unique identifier of the seller.
+          - name: seller_zip_code_prefix
+            description: First five digits of the seller's zip code.
+          - name: seller_city
+            description: Seller city name.
+          - name: seller_state
+            description: Seller state (two-letter code).
+
+      - name: olist_category_translation
+        description: Portuguese to English product category names.
+        columns:
+          - name: product_category_name
+            description: Category name in Portuguese.
+          - name: product_category_name_english
+            description: Category name in English.

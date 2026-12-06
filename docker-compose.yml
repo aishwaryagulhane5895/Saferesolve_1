@@ -1,21 +1,44 @@
-# SafeResolve_1 in Docker: SafeResolve's own image (saferesolve:dev, build it in ..\SafeResolve first) with BOTH
-# projects mounted. SafeResolve is mounted read-only and imported as a library; this project adds sr1/.
-# Start through scripts\run.ps1, which loads the key passphrases from ..\SafeResolve\.env into the PowerShell process
-# only; the names below without a value are passed through from that process and never written to a file.
+# SafeResolve_1 in Docker, standalone (6 December): everything it needs is in this folder (saferesolve/, config/,
+# host/olist_dbt/). The image is built from this folder's Dockerfile (only the requirements go into it); the code is
+# mounted at /sr1 at run time, so code edits need no rebuild.
+# Start through scripts\run.ps1 (incidents, tests) or scripts\build_demo.ps1 (demo builder), which load the key
+# passphrases from this folder's .env into the PowerShell process only; the names below without a value are passed
+# through from that process and never written to a file.
+#
+# Ground truth: .ground_truth/ (the planted faults, which incident has which) is masked in `sr1` by an empty tmpfs, so
+# Detect, the agents and the tests cannot read it. Only `builder` sees it.
+x-common: &common
+  build: .
+  image: saferesolve1:dev
+  working_dir: /sr1
+  environment: &env
+    PYTHONPATH: /sr1
+    SR_STATE_DIR: /sr1/state                             # incidents, logs, memory
+    SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-AZQCONU-FE50922}
+
 services:
-  sr1:
-    image: saferesolve:dev
-    working_dir: /sr1
+  sr1:                                                   # resolves incidents; runs the tests
+    <<: *common
     volumes:
-      - ../SafeResolve:/app:ro                           # SafeResolve, unchanged (code + config)
-      - .:/sr1                                           # this project (its own state folder)
+      - .:/sr1                                           # this project: code, config, dbt project, state
       - ${SR_KEY_DIR:-~/.snowflake/keys}:/keys:ro         # key files, read-only
+    tmpfs:
+      - /sr1/.ground_truth                               # hidden: an empty folder here, whatever is on disk
     environment:
-      PYTHONPATH: /sr1:/app
-      SR_STATE_DIR: /sr1/state                           # incidents, logs, memory of THIS variant (kept apart)
-      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-AZQCONU-FE50922}
+      <<: *env
       OLLAMA_HOST: http://host.docker.internal:11434      # Ollama runs on the Windows host
+      USERNAME: ${USERNAME:-}                            # the default approver for approve / reject (your Windows user)
       SR_READ_KEY_PATH:
       SR_SANDBOX_KEY_PATH:
       SR_READ_KEY_PASSPHRASE:
       SR_SANDBOX_KEY_PASSPHRASE:
+
+  builder:                                               # builds demo incidents (host/make_sf_demo.py); sees ground truth
+    <<: *common
+    volumes:
+      - .:/sr1
+      - ${SR_KEY_DIR:-~/.snowflake/keys}:/keys:ro
+    environment:
+      <<: *env
+      SR_HARNESS_KEY_PATH:
+      SR_HARNESS_KEY_PASSPHRASE:

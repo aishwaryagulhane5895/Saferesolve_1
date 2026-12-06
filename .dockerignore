@@ -1,0 +1,15 @@
+# Only the requirements files are copied into the image; everything else stays out of the build context.
+# Secrets and hidden labels must never enter an image layer.
+.env
+*.p8
+*.pem
+evaluation/ground_truth/
+data/
+.venv/
+_deleted/
+state/
+docs/
+**/__pycache__/
+.pytest_cache/
+host/olist_dbt/target/
+host/olist_dbt/logs/

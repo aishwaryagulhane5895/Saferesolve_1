@@ -1,7 +1,7 @@
 """The SQL guard: only read-only checks on allowed tables, always rewritten to the clone."""
 import pytest
 
-from sr1.sqlguard import Checked, Rejected, check
+from saferesolve.agent.sqlguard import Checked, Rejected, check
 
 ALLOWED = {"RAW.OLIST_ORDER_ITEMS", "CORE.FCT_ORDERS", "MARTS.MART_DAILY_REVENUE"}
 CLONE = "SR_SBX_INC_ABC_9"

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="460" viewBox="0 0 680 460" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>SafeResolve context builder</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="460" fill="#FFFFFF"/>
+<rect x="30" y="50" width="200" height="130" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="130.0" y="70" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">Diagnosis agent sections</text>
+<text x="130.0" y="88" text-anchor="middle" font-size="12" fill="#0F6E56">incident · evidence</text>
+<text x="130.0" y="106" text-anchor="middle" font-size="12" fill="#0F6E56">vitals · code facts</text>
+<text x="130.0" y="124" text-anchor="middle" font-size="12" fill="#0F6E56">dbt model · contract</text>
+<text x="130.0" y="142" text-anchor="middle" font-size="12" fill="#0F6E56">lineage · memory</text>
+<text x="130.0" y="160" text-anchor="middle" font-size="12" fill="#0F6E56">lessons</text>
+<rect x="30" y="210" width="200" height="130" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="130.0" y="230" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">Repair agent sections</text>
+<text x="130.0" y="248" text-anchor="middle" font-size="12" fill="#0F6E56">diagnosis · menu · failure</text>
+<text x="130.0" y="266" text-anchor="middle" font-size="12" fill="#0F6E56">vitals · code facts</text>
+<text x="130.0" y="284" text-anchor="middle" font-size="12" fill="#0F6E56">dbt model · contract</text>
+<text x="130.0" y="302" text-anchor="middle" font-size="12" fill="#0F6E56">lineage · schema · memory</text>
+<text x="130.0" y="320" text-anchor="middle" font-size="12" fill="#0F6E56">investigation · lessons</text>
+<text x="130" y="36" text-anchor="middle" font-size="12" fill="#5F5E5A">providers</text>
+<rect x="260" y="30" width="200" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="360.0" y="50" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">1 Collect</text>
+<text x="360.0" y="68" text-anchor="middle" font-size="12" fill="#534AB7">providers for this agent</text>
+<rect x="260" y="84" width="200" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="360.0" y="104" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">2 Guard</text>
+<text x="360.0" y="122" text-anchor="middle" font-size="12" fill="#534AB7">drop leaks and secrets</text>
+<path d="M360 74 L360 82" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="260" y="138" width="200" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="360.0" y="158" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">3 Dedupe</text>
+<text x="360.0" y="176" text-anchor="middle" font-size="12" fill="#534AB7">same SHA-256 kept once</text>
+<path d="M360 128 L360 136" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="260" y="192" width="200" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="360.0" y="212" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">4 Order</text>
+<text x="360.0" y="230" text-anchor="middle" font-size="12" fill="#534AB7">section priority, relevance</text>
+<path d="M360 182 L360 190" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="260" y="246" width="200" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="360.0" y="266" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">5 Budget</text>
+<text x="360.0" y="284" text-anchor="middle" font-size="12" fill="#534AB7">token caps per section, total</text>
+<path d="M360 236 L360 244" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="260" y="300" width="200" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="360.0" y="320" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">6 Validate</text>
+<text x="360.0" y="338" text-anchor="middle" font-size="12" fill="#534AB7">required, fresh, consistent</text>
+<path d="M360 290 L360 298" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="260" y="354" width="200" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="360.0" y="374" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">7 Final check</text>
+<text x="360.0" y="392" text-anchor="middle" font-size="12" fill="#534AB7">guard the rendered text</text>
+<path d="M360 344 L360 352" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M230 115 L245 115" fill="none" stroke="#5F5E5A" stroke-width="1.3"/>
+<path d="M230 275 L245 275 L245 52 L258 52" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="490" y="300" width="150" height="44" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="565.0" y="320" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Escalate</text>
+<text x="565.0" y="338" text-anchor="middle" font-size="12" fill="#5F5E5A">required section missing</text>
+<path d="M460 322 L488 322" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="490" y="354" width="150" height="44" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="565.0" y="374" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">Agent context</text>
+<text x="565.0" y="392" text-anchor="middle" font-size="12" fill="#0F6E56">→ model prompt</text>
+<path d="M460 376 L488 376" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<text x="565" y="418" text-anchor="middle" font-size="12" fill="#5F5E5A">leak in final text →</text>
+<text x="565" y="434" text-anchor="middle" font-size="12" fill="#5F5E5A">ContextLeak, run stops</text>
+<text x="30" y="424" text-anchor="start" font-size="12" fill="#5F5E5A">Section caps and order: config/context.yml</text>
+<text x="30" y="442" text-anchor="start" font-size="12" fill="#5F5E5A">Saved per agent: context_diagnosis.json, context_repair_n.json</text>
+</svg>

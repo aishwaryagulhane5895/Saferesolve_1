@@ -1,0 +1,46 @@
+# No passwords or keys in this file. Only the target you run is rendered, so the
+# Snowflake env vars are needed only for `--target dev`.
+olist_dbt:
+  target: local
+  outputs:
+    local:   # offline: DuckDB file written by host/load_raw_duckdb.py
+      type: duckdb
+      path: "{{ env_var('SR_DUCKDB_PATH', '../../data/olist.duckdb') }}"
+      schema: main
+      threads: 4
+    dev:     # dbt Core against Snowflake SR_PROD (needs dbt-snowflake 1.11.x)
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: SR_HARNESS_USER
+      role: SR_HARNESS_ROLE
+      authenticator: snowflake_jwt
+      private_key_path: "{{ env_var('SR_HARNESS_KEY_PATH', '') }}"
+      private_key_passphrase: "{{ env_var('SR_HARNESS_KEY_PASSPHRASE', '') }}"
+      database: SR_PROD
+      warehouse: SR_XS_WH
+      schema: STAGING
+      threads: 4
+    sandbox: # the sandbox user in one SR_SBX_* clone only (it cannot see SR_PROD); kept for a future repair sandbox.
+             # SR_SANDBOX_DB must name an SR_SBX_* clone.
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: SR_SANDBOX_USER
+      role: SR_SANDBOX_ROLE
+      authenticator: snowflake_jwt
+      private_key_path: "{{ env_var('SR_SANDBOX_KEY_PATH', '') }}"
+      private_key_passphrase: "{{ env_var('SR_SANDBOX_KEY_PASSPHRASE', '') }}"
+      database: "{{ env_var('SR_SANDBOX_DB', 'SR_SBX_UNSET') }}"
+      warehouse: SR_XS_WH
+      schema: STAGING
+      threads: 4
+    prod:    # the dbt project object inside Snowflake. Snowflake supplies the account
+             # and user from the session that runs EXECUTE DBT PROJECT; these placeholders only
+             # satisfy dbt-snowflake's profile validation.
+      type: snowflake
+      account: not_used
+      user: not_used
+      role: SR_HARNESS_ROLE
+      database: SR_PROD
+      warehouse: SR_XS_WH
+      schema: STAGING
+      threads: 4

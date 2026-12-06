@@ -1,0 +1,8 @@
+# Fixed on the first prepare run. Never edit: every reset and replay depends on it.
+day0: '2026-11-02'
+cutoff_src: '2017-08-07 15:15:03'
+cutoff_date: '2017-08-07'
+first_daily_src: '2017-08-08'
+offset_days: 3373
+snapshot_batch_date: '2026-11-01'
+created_at: '2026-11-26T16:00:44Z'

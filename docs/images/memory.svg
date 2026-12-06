@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="330" viewBox="0 0 680 330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>SafeResolve memory</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="330" fill="#FFFFFF"/>
+<rect x="30" y="135" width="130" height="56" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
+<text x="95.0" y="157" text-anchor="middle" font-size="14" font-weight="600" fill="#633806">Person</text>
+<text x="95.0" y="175" text-anchor="middle" font-size="12" fill="#854F0B">approve / reject</text>
+<rect x="190" y="30" width="190" height="265" rx="14" fill="none" stroke="#B4B2A9" stroke-width="0.8" stroke-dasharray="5 4"/>
+<text x="204" y="50" font-size="13" font-weight="600" fill="#2C2C2A">memory.db and files</text>
+<rect x="205" y="60" width="160" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="285.0" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">lessons</text>
+<text x="285.0" y="100" text-anchor="middle" font-size="12" fill="#0F6E56">semantic, from approvals</text>
+<rect x="205" y="135" width="160" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="285.0" y="157" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">fix_knowledge.yml</text>
+<text x="285.0" y="175" text-anchor="middle" font-size="12" fill="#5F5E5A">semantic, curated</text>
+<rect x="205" y="210" width="160" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="285.0" y="232" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">decided cards</text>
+<text x="285.0" y="250" text-anchor="middle" font-size="12" fill="#0F6E56">state/incidents</text>
+<rect x="490" y="40" width="160" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="570.0" y="62" text-anchor="middle" font-size="14" font-weight="600" fill="#712B13">Diagnosis agent</text>
+<text x="570.0" y="80" text-anchor="middle" font-size="12" fill="#993C1D">similar lessons</text>
+<rect x="490" y="120" width="160" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="570.0" y="142" text-anchor="middle" font-size="14" font-weight="600" fill="#712B13">Repair agent</text>
+<text x="570.0" y="160" text-anchor="middle" font-size="12" fill="#993C1D">lessons, fix facts</text>
+<rect x="490" y="210" width="160" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="570.0" y="232" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Runbook steps</text>
+<text x="570.0" y="250" text-anchor="middle" font-size="12" fill="#534AB7">follow / avoid</text>
+<path d="M160 163 L180 163" fill="none" stroke="#5F5E5A" stroke-width="1.3"/>
+<path d="M180 88 L180 238" fill="none" stroke="#5F5E5A" stroke-width="1.3"/>
+<path d="M180 88 L203 88" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M180 238 L203 238" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<text x="176" y="80" text-anchor="end" font-size="12" fill="#5F5E5A">approve only</text>
+<path d="M365 82 L488 68" fill="none" stroke="#5F5E5A" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<path d="M365 96 L488 144" fill="none" stroke="#5F5E5A" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<path d="M365 163 L488 152" fill="none" stroke="#5F5E5A" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<path d="M365 238 L488 238" fill="none" stroke="#5F5E5A" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<text x="30" y="320" text-anchor="start" font-size="12" fill="#5F5E5A">Solid: written on a decision · dashed: read as context, for similar incidents only, never the same one</text>
+</svg>

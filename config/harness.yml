@@ -1,0 +1,29 @@
+# Runtime budgets and model settings, enforced in code. Change only with a reason in the report.
+budgets:
+  tool_calls_per_agent_run: 6
+  agent_seconds: 90
+  diagnosis_samples: 1          # self-consistency off in the core (one answer per agent call); 3 = optional sampling
+  repair_attempts: 2            # 1 + 1 retry with the failure report (capped at 2 for the evaluation)
+  incident_minutes: 10
+  credits_per_incident: 0.5     # Snowflake credits, sandbox work only
+  repair_max_steps: 8
+  evidence_tokens: 12000
+  repair_tokens: 10000          # Repair agent (repair, repair_revise, repair_tailor) model tokens in + out per incident;
+                                # over it the repair stops (BudgetExceeded) and the incident escalates. 0 = no limit
+confidence:
+  min_agreement: 1              # of diagnosis_samples (1 while sampling is off); tune on dev only
+llm:
+  model: qwen3:8b
+  base_url: http://localhost:11434
+  temperature: 0.2
+  timeout_seconds: 120
+  # Context and answer sizes for every model call (prompt + num_predict must fit num_ctx).
+  num_ctx: 16384
+  num_predict: 1024
+  seed: 42
+  keep_alive: 10m
+  think: false                  # Qwen3 thinking off: shorter, cheaper answers
+snowflake:
+  warehouse: SR_XS_WH
+  sandbox_prefix: SR_SBX_
+  snapshot_prefix: SR_BENCH_

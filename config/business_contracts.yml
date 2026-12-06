@@ -1,0 +1,13 @@
+# Owner-confirmed business rules per dbt model, added to the agents' context (ContractProvider) next to what the
+# project's own dbt docs and tests already say (those are read from the run's manifest automatically).
+#
+# Only the project owner adds entries here, and only rules that are true for the Olist pipeline. Leave it empty
+# rather than guess: SafeResolve never invents business rules.
+#
+# Format:
+# models:
+#   fct_orders:
+#     grain: one row per order_id
+#     metric: GMV = sum(items_value) over counted orders (is_counted = true)
+#     invariant: every order has exactly one customer_key
+models: {}

@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: int_orders_lifecycle
+    description: One row per order with milestone timestamps, delivery days and is_late.
+    columns:
+      - name: order_id
+        description: Unique order identifier; the grain of this view.
+        data_tests: [unique, not_null]
+      - name: delivery_days
+        description: Whole days from purchase to delivery; null until delivered.
+      - name: is_late
+        description: True when delivered after the estimated date; null until delivered.
+      - name: last_change_at
+        description: Latest _loaded_at of the order; drives incremental merges downstream.
+  - name: int_order_payments
+    description: One row per order with payment total, count, main type and max instalments.
+    columns:
+      - name: order_id
+        description: Unique order identifier; the grain of this view.
+        data_tests: [unique, not_null]
+      - name: main_payment_type
+        description: The payment type that paid the largest share of the order.
+      - name: last_change_at
+        description: Latest _loaded_at across the order's payments.
+  - name: int_order_reviews
+    description: One row per order with its latest review score.
+    columns:
+      - name: order_id
+        description: Unique order identifier; the grain of this view.
+        data_tests: [unique, not_null]
+      - name: last_change_at
+        description: Latest _loaded_at across the order's reviews.

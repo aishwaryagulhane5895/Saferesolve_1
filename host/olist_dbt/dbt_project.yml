@@ -1,0 +1,41 @@
+name: olist_dbt
+version: "1.0.0"
+config-version: 2
+profile: olist_dbt
+# Pinned to a line that dbt Projects on Snowflake also runs (see requirements-local.txt).
+require-dbt-version: [">=1.11.0", "<1.12.0"]
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+clean-targets: ["target", "logs"]
+
+vars:
+  lookback_days: 3   # incremental facts re-merge rows whose last_change_at is this recent
+
+models:
+  olist_dbt:
+    +query_tag: olist_dbt   # Snowflake: every model's queries are traceable in query history
+    staging:
+      +materialized: view
+      +schema: staging
+      +tags: ["staging"]
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+      +tags: ["intermediate"]
+    core:
+      +materialized: table
+      +schema: core
+      +tags: ["core"]
+      +transient: false   # Snowflake: CORE keeps Time Travel + Fail-safe (other layers stay transient)
+    marts:
+      +materialized: table
+      +schema: marts
+      +tags: ["marts"]
+
+data_tests:
+  olist_dbt:
+    +store_failures: true
+    +schema: audit

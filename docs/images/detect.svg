@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="420" viewBox="0 0 680 420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>SafeResolve Detect</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="420" fill="#FFFFFF"/>
+<rect x="40" y="20" width="130" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="105.0" y="42" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Run archive</text>
+<text x="105.0" y="60" text-anchor="middle" font-size="12" fill="#5F5E5A">Snowflake</text>
+<path d="M105 76 L105 108" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="40" y="110" width="130" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="105.0" y="132" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">1 Fetch</text>
+<text x="105.0" y="150" text-anchor="middle" font-size="12" fill="#534AB7">read-only, temp</text>
+<rect x="195" y="110" width="130" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="260.0" y="132" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">2 Verify</text>
+<text x="260.0" y="150" text-anchor="middle" font-size="12" fill="#534AB7">SHA-256 every file</text>
+<rect x="350" y="110" width="130" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="415.0" y="132" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">3 Root node</text>
+<text x="415.0" y="150" text-anchor="middle" font-size="12" fill="#534AB7">from run_results</text>
+<rect x="505" y="110" width="130" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="570.0" y="132" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">4 Vitals</text>
+<text x="570.0" y="150" text-anchor="middle" font-size="12" fill="#534AB7">vs baseline (z)</text>
+<path d="M170 138 L193 138" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M325 138 L348 138" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M480 138 L503 138" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<text x="105" y="184" text-anchor="middle" font-size="12" fill="#5F5E5A">copy → state/archives</text>
+<text x="260" y="184" text-anchor="middle" font-size="12" fill="#5F5E5A">fail → UNKNOWN, escalate</text>
+<rect x="505" y="230" width="130" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="570.0" y="252" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">5 Health</text>
+<text x="570.0" y="270" text-anchor="middle" font-size="12" fill="#534AB7">incident opened</text>
+<rect x="350" y="230" width="130" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="415.0" y="252" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">6 Evidence</text>
+<text x="415.0" y="270" text-anchor="middle" font-size="12" fill="#534AB7">E1..En, masked</text>
+<rect x="195" y="230" width="130" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="260.0" y="252" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">7 Code check</text>
+<text x="260.0" y="270" text-anchor="middle" font-size="12" fill="#534AB7">vs reviewed SQL</text>
+<rect x="40" y="230" width="130" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="105.0" y="252" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">8 Data profile</text>
+<text x="105.0" y="270" text-anchor="middle" font-size="12" fill="#534AB7">ANOMALY, snapshot</text>
+<path d="M570 166 L570 228" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M505 258 L482 258" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M350 258 L327 258" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M195 258 L172 258" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<text x="570" y="304" text-anchor="middle" font-size="12" fill="#5F5E5A">HEALTHY → close</text>
+<rect x="40" y="340" width="285" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="182.5" y="362" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">Incident + evidence</text>
+<text x="182.5" y="380" text-anchor="middle" font-size="12" fill="#0F6E56">→ build_context → Diagnosis agent</text>
+<path d="M105 286 L105 338" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+</svg>

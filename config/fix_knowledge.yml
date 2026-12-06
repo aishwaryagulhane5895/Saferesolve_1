@@ -1,0 +1,56 @@
+# Curated fix knowledge: facts about each fix action, read by the Repair agent (search_fix_knowledge).
+# Written by me; facts only. Action names must exist in action_catalogue.yml.
+version: 1
+actions:
+  rerun_build:
+    what: "Runs the whole dbt build again (optionally a selection) in the sandbox clone."
+    use_when:
+      - "a transient platform fault (lock, timeout, lost connection) stopped the run"
+    do_not_use_when:
+      - "a model fails to compile; a re-run reproduces the same error"
+      - "the input data is wrong; a re-run rebuilds the same wrong numbers"
+    preconditions: ["the platform problem is gone (lock released, warehouse reachable)"]
+    side_effects: ["rebuilds every selected model and runs its tests in the clone"]
+  rerun_model:
+    what: "Rebuilds one model."
+    use_when:
+      - "a transient failure stopped one model while the rest of the run succeeded"
+    do_not_use_when:
+      - "the model's SQL is broken (CODE fault)"
+      - "the model's input data is wrong; a rebuild reproduces the problem"
+    preconditions: ["the model's upstream models built successfully"]
+    side_effects: ["rebuilds the model and its downstream views in the clone"]
+  revert_model_sql:
+    what: "Restores the last version of a model's SQL that built successfully."
+    use_when:
+      - "a model fails to compile or references a column or table that no longer exists"
+      - "a recent code change made a model's output wrong (CODE fault)"
+    do_not_use_when:
+      - "the source data is wrong; reverting code will not fix bad rows"
+    preconditions: ["a previous successful version of the model exists in an earlier archived run"]
+    side_effects: ["undoes the most recent change to that model"]
+  rename_column:
+    what: "Changes one column name in one model's SQL (code makes the edit), then rebuilds that model and its children."
+    use_when:
+      - "a model reads a column that does not exist in its parent table (a misspelt or renamed column name)"
+      - "describe_table shows the tested column missing while its parent has a column with the intended name"
+    do_not_use_when:
+      - "the column is missing because the source file changed (SOURCE fault): renaming in the model hides it"
+      - "a reviewed version of the model exists and fixes it: prefer revert_model_sql"
+    preconditions: ["`from` appears in the model's SQL", "`to` is a real column of the model's parent tables"]
+    side_effects: ["edits one identifier in the model's SQL in the sandbox copy; rebuilds the model and its children"]
+  reload_batch:
+    what: "Loads one day's batch of source files again."
+    use_when:
+      - "a batch was missing or refused (SOURCE fault) and the corrected files are now available"
+    do_not_use_when:
+      - "the files have not been corrected; the load would fail again"
+    preconditions: ["the corrected batch files are in the landing stage"]
+    side_effects: ["replaces that batch's raw rows in the clone"]
+  run_tests:
+    what: "Runs dbt tests; changes nothing (read-only check step)."
+    use_when:
+      - "always as the last step, to confirm the fix"
+    do_not_use_when: []
+    preconditions: []
+    side_effects: []

@@ -1,3 +1,22 @@
 state/
 __pycache__/
 *.pyc
+
+# standalone (6 December): secrets and dbt build output never go into git
+.env
+*.p8
+*.pem
+host/olist_dbt/target/
+host/olist_dbt/logs/
+
+# demo builder: prepared Olist days and local run copies (large, rebuilt from SafeResolve)
+data/
+
+# hidden ground truth (planted faults, incident -> fault map): never in git
+.ground_truth/
+compose.env
+
+# evaluation runs (state, cards, runs.jsonl per condition and seed)
+eval/
+scripts/
+docs/development_notes.md

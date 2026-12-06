@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="350" viewBox="0 0 680 350" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>SafeResolve policy gate</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="350" fill="#FFFFFF"/>
+<rect x="20" y="100" width="110" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="75.0" y="122" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">Repair plan</text>
+<text x="75.0" y="144" text-anchor="middle" font-size="12" fill="#0F6E56">from the agent</text>
+<rect x="150" y="40" width="160" height="176" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="230.0" y="62" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Plan</text>
+<text x="230.0" y="84" text-anchor="middle" font-size="12" fill="#534AB7">1–8 steps</text>
+<text x="230.0" y="104" text-anchor="middle" font-size="12" fill="#534AB7">has a fix step</text>
+<text x="230.0" y="124" text-anchor="middle" font-size="12" fill="#534AB7">ends with a check</text>
+<text x="230.0" y="144" text-anchor="middle" font-size="12" fill="#534AB7">each English step</text>
+<text x="230.0" y="164" text-anchor="middle" font-size="12" fill="#534AB7">mapped to the menu</text>
+<text x="230.0" y="184" text-anchor="middle" font-size="12" fill="#534AB7">not a failed repeat</text>
+<rect x="330" y="40" width="170" height="176" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="415.0" y="62" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Each step</text>
+<text x="415.0" y="84" text-anchor="middle" font-size="12" fill="#534AB7">in menu, enabled</text>
+<text x="415.0" y="104" text-anchor="middle" font-size="12" fill="#534AB7">fits the fault class</text>
+<text x="415.0" y="124" text-anchor="middle" font-size="12" fill="#534AB7">known, typed params</text>
+<text x="415.0" y="144" text-anchor="middle" font-size="12" fill="#534AB7">no SQL, no SR_PROD</text>
+<text x="415.0" y="164" text-anchor="middle" font-size="12" fill="#534AB7">column / model is real</text>
+<text x="415.0" y="184" text-anchor="middle" font-size="12" fill="#534AB7">catalogue post-check</text>
+<rect x="520" y="40" width="140" height="176" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="590.0" y="62" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Action modules</text>
+<text x="590.0" y="84" text-anchor="middle" font-size="12" fill="#534AB7">T4: a person only</text>
+<text x="590.0" y="104" text-anchor="middle" font-size="12" fill="#534AB7">at most 1 data</text>
+<text x="590.0" y="124" text-anchor="middle" font-size="12" fill="#534AB7">change (T3)</text>
+<text x="590.0" y="144" text-anchor="middle" font-size="12" fill="#534AB7">precheck, read-only</text>
+<text x="590.0" y="164" text-anchor="middle" font-size="12" fill="#534AB7">on the snapshot</text>
+<path d="M130 128 L148 128" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M310 128 L328 128" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M500 128 L518 128" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<rect x="330" y="252" width="170" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="415.0" y="274" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">Allowed</text>
+<text x="415.0" y="296" text-anchor="middle" font-size="12" fill="#0F6E56">→ card, plan PROPOSED</text>
+<rect x="520" y="252" width="140" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="590.0" y="274" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Blocked</text>
+<text x="590.0" y="296" text-anchor="middle" font-size="12" fill="#5F5E5A">→ escalate, reasons</text>
+<path d="M560 216 L560 234 L415 234 L415 250" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<path d="M620 216 L620 250" fill="none" stroke="#5F5E5A" stroke-width="1.3" marker-end="url(#a)"/>
+<text x="400" y="247" text-anchor="end" font-size="12" fill="#5F5E5A">all pass</text>
+<text x="628" y="238" text-anchor="start" font-size="12" fill="#5F5E5A">any fails</text>
+<text x="20" y="334" text-anchor="start" font-size="12" fill="#5F5E5A">Pure code · the Repair agent dry-runs the same gate first · the decision is tied to the plan's repair_hash</text>
+</svg>

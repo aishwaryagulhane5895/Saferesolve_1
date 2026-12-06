@@ -1,8 +1,7 @@
-# SafeResolve_1: SafeResolve with an investigation step and a second model for repair planning.
-# SafeResolve itself is imported unchanged; this file only adds what the extension needs.
+# The repair model and the investigation step.
 
 models:
-  # Every call except investigation and repair planning keeps SafeResolve's own model (config/harness.yml llm.model).
+  # The repair model runs the investigation, repair planning and reviewer steps; diagnosis uses harness.yml llm.model.
   repair: qwen2.5-coder:7b       # fits the 8 GB RTX 5060; qwen2.5-coder:14b (~8.5 GB) ran partly on the CPU and crashed
   repair_temperature: 0.2
   repair_num_predict: 1024
@@ -17,4 +16,12 @@ investigation:
   statement_timeout_seconds: 60
   result_chars: 1500             # result text kept per check (masked like the evidence)
   # When no cause is confirmed: escalate with the three checks on the card (true), or still plan a repair (false).
+  # Only checks that ran on the data count: if every check was rejected by the SQL guard or failed with an error,
+  # nothing was ruled out and planning goes ahead.
   escalate_when_none_confirmed: true
+  # A CODE diagnosis whose root model's SQL differs from the reviewed project is confirmed by that change (Detect's
+  # code check): no clone, no query, no model call.
+  confirm_code_by_diff: true
+  # View models are recreated in the clone from the run's compiled SQL (rewritten to the clone) so checks can query
+  # them; without this they are left out (a cloned view still reads production, which the sandbox user cannot see).
+  rebuild_views: true

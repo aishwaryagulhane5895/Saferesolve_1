@@ -1,0 +1,34 @@
+# Playbook rules: a rule names a fault only when the signature leaves no doubt. The Diagnosis agent sees a match as
+# a hint (known_pattern); without a model, an incident with no matching rule escalates.
+# Rules are generic dbt / loader / platform patterns. Never write a rule for one specific benchmark incident.
+#
+# when.root_type      RootCause.root_type (LOADER | PLATFORM | MODEL | TEST | SNAPSHOT | SEED)
+# when.error_matches  case-insensitive regex on the root's error text and normalised signature
+# fault_class         SOURCE | DATA | CODE | SYSTEM
+# cause               one sentence for the card ({root_node} is filled in)
+
+rules:
+  - id: R-SYS-FILE-LOCK
+    when: {root_type: PLATFORM, error_matches: 'being used by another process|database is locked|could not set lock|lock (conflict|timeout)'}
+    fault_class: SYSTEM
+    cause: "The database file or session was locked by another process, so dbt could not run; a transient platform fault."
+
+  - id: R-SYS-CONNECTION
+    when: {root_type: PLATFORM, error_matches: 'connection (refused|reset|failed)|timed? ?out|network|could not connect|authentication'}
+    fault_class: SYSTEM
+    cause: "dbt could not reach the warehouse (connection or timeout); a transient platform fault."
+
+  - id: R-SRC-SCHEMA-DRIFT
+    when: {root_type: LOADER, error_matches: 'schema drift|column is not declared|unexpected column'}
+    fault_class: SOURCE
+    cause: "The source file's columns no longer match the raw table, so the loader refused the batch."
+
+  - id: R-SRC-MISSING-FILE
+    when: {root_type: LOADER, error_matches: 'missing file|no such file'}
+    fault_class: SOURCE
+    cause: "An expected source file was missing from the batch, so nothing from that batch was loaded."
+
+  - id: R-CODE-COMPILE
+    when: {root_type: MODEL, error_matches: 'compilation error|syntax error|parser error|binder error|invalid identifier|does not exist'}
+    fault_class: CODE
+    cause: "The model {root_node} does not compile or references something that does not exist; a code fault."

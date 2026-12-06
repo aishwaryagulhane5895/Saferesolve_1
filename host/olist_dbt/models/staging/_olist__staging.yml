@@ -1,0 +1,110 @@
+version: 2
+
+models:
+  - name: stg_olist__orders
+    description: One row per order (latest version), typed timestamps, normalised status.
+    columns:
+      - name: order_id
+        description: Unique order identifier; the grain of this view.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: Per-order customer key; joins to stg_olist__customers.
+        data_tests: [not_null]
+      - name: order_status
+        description: Lower-cased, trimmed status.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [created, approved, invoiced, processing, shipped, delivered, canceled, unavailable]
+      - name: purchased_at
+        description: When the order was placed.
+        data_tests: [not_null]
+      - name: _loaded_at
+        description: When this version of the order was loaded into RAW.
+
+  - name: stg_olist__order_items
+    description: One row per order line.
+    columns:
+      - name: order_item_key
+        description: Surrogate key, md5(order_id || '-' || order_item_id); the grain of this view.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: The order this line belongs to.
+        data_tests: [not_null]
+      - name: product_id
+        description: Product sold on this line.
+        data_tests: [not_null]
+      - name: seller_id
+        description: Seller fulfilling this line.
+        data_tests: [not_null]
+      - name: price
+        description: Item price in BRL, decimal(12,2).
+      - name: freight_value
+        description: Freight for this item in BRL, decimal(12,2).
+
+  - name: stg_olist__order_payments
+    description: One row per payment. not_defined payment types are kept and flagged.
+    columns:
+      - name: payment_key
+        description: Surrogate key, md5(order_id || '-' || payment_sequential); the grain of this view.
+        data_tests: [unique, not_null]
+      - name: payment_type
+        description: Lower-cased payment method.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [credit_card, boleto, voucher, debit_card, not_defined]
+      - name: is_payment_type_defined
+        description: False for the source's not_defined payment type.
+      - name: payment_value
+        description: Amount of this payment in BRL.
+
+  - name: stg_olist__order_reviews
+    description: One row per review on an order (review_id + order_id).
+    columns:
+      - name: review_key
+        description: Surrogate key, md5(review_id || '-' || order_id), because review IDs repeat across orders.
+        data_tests: [unique, not_null]
+      - name: review_score
+        description: Score from 1 to 5.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+  - name: stg_olist__customers
+    description: One row per customer_id (a customer_id belongs to exactly one order).
+    columns:
+      - name: customer_id
+        description: Per-order customer key; the grain of this view.
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        description: The person behind the order; becomes the grain of dim_customer.
+        data_tests: [not_null]
+      - name: zip_code_prefix
+        description: Five-character zip prefix, kept as text with leading zeros.
+
+  - name: stg_olist__products
+    description: One row per product. Missing category becomes 'unknown'; "lenght" columns renamed.
+    columns:
+      - name: product_id
+        description: Unique product identifier; the grain of this view.
+        data_tests: [unique, not_null]
+      - name: product_category_name
+        description: Portuguese category, 'unknown' when the source left it empty.
+
+  - name: stg_olist__sellers
+    description: One row per seller.
+    columns:
+      - name: seller_id
+        description: Unique seller identifier; the grain of this view.
+        data_tests: [unique, not_null]
+
+  - name: stg_olist__category_translation
+    description: One row per Portuguese category name.
+    columns:
+      - name: product_category_name
+        description: Portuguese category name; the grain of this view.
+        data_tests: [unique, not_null]

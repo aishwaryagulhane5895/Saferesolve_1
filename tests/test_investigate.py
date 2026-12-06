@@ -1,7 +1,7 @@
 """Investigation on a fake clone: causes proposed by a scripted model, checked by code, clone always dropped."""
 from saferesolve.agent.llm import ModelSettings, ScriptedModel, Usage
 from saferesolve.detect.service import node_index
-from sr1.investigate import Investigator, evaluate, queryable_tables, start_nodes
+from saferesolve.agent.investigate import Investigator, evaluate, queryable_tables, start_nodes
 
 MART, FCT, STG = "model.p.mart_daily_revenue", "model.p.fct_order_items", "model.p.stg_items"
 SRC = "source.p.olist.olist_order_items"
@@ -130,3 +130,90 @@ def test_rules_are_evaluated_by_code():
     assert not evaluate({"column": "missing", "op": ">", "value": 0}, ["N"], [(3,)])[0]
     assert evaluate({"column": "state", "op": "==", "value": "SP"}, ["STATE"], [("SP",)])[0]
     assert not evaluate({"column": "state", "op": ">", "value": "SP"}, ["STATE"], [("SP",)])[0]
+
+
+def test_a_column_named_row_count_is_tested_by_its_value_not_by_the_number_of_rows():
+    """Live (6 Dec, SFBENCH_51): 'select count(*) as _row_count ...' returned one row (22244); the evaluator counted the
+    rows (1 > 0) and every such cause was 'confirmed'. A real _row_count column is now tested by its value."""
+    from saferesolve.agent.investigate import evaluate
+    rule = {"column": "_row_count", "op": ">", "value": 0}
+    assert evaluate(rule, ["_ROW_COUNT"], [(0,)]) == (False, "0", "")           # the count was 0: not confirmed
+    assert evaluate(rule, ["_ROW_COUNT"], [(22244,)])[:2] == (True, "22244")    # observed shows the real value
+    assert evaluate(rule, ["ORDER_ID"], [("a",), ("b",)])[:2] == (True, "2")    # no such column: rows are counted
+    assert evaluate(rule, ["ORDER_ID"], [])[:2] == (False, "0")
+
+
+def test_a_code_cause_is_confirmed_by_the_code_check_with_no_clone_query_or_model_call(tmp_path):
+    """6 December (SFBENCH_53): the CODE diagnosis named a model whose SQL changed; that change confirms it."""
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models" / "stg_items.sql").write_text("select md5(order_id || '-' || seq) as k from t\n")
+    code = {STG: {"path": "models/stg_items.sql", "raw_code": "select md5(order_id) as k from t\n",
+                  "compiled_code": "select 1"}}
+    client, model = FakeClient(FakeCon({})), ScriptedModel([HYPS])
+    inv = Investigator(model, ModelSettings(num_ctx=8192, num_predict=512), CFG)
+    from saferesolve.agent import investigate as I
+    orig = I.confirm_by_code
+    I.confirm_by_code = lambda d, inc, idx, mc, repo=None: orig(d, inc, idx, mc, repo=tmp_path)
+    try:
+        out = inv.run(sandbox_client=client, snapshot="SR_BENCH_53", incident_id="INC-X",
+                      incident={"incident_kind": "FAILURE", "code_changes": [STG]},
+                      diagnosis={"fault_class": "CODE", "root_node": STG, "cause": "key drops seq"}, index=INDEX,
+                      vital_nodes=[], batch_date="", usage=Usage(), model_code=code)
+    finally:
+        I.confirm_by_code = orig
+    h = out.confirmed
+    assert h is not None and h.method == "code" and h.where == "models/stg_items.sql"
+    assert "md5(order_id)" in h.observed and client.created == [] and model.seen == []
+    assert "CONFIRMED by Detect's code check" in out.context_text() and "**Confirmed by code**" in out.markdown()
+
+
+def test_code_confirmation_needs_a_code_diagnosis_on_a_changed_model():
+    from saferesolve.agent.investigate import confirm_by_code
+    code = {STG: {"path": "models/stg_items.sql", "raw_code": "select 2"}}
+    assert confirm_by_code({"fault_class": "DATA", "root_node": STG}, {"code_changes": [STG]}, INDEX, code) is None
+    assert confirm_by_code({"fault_class": "CODE", "root_node": STG}, {"code_changes": [FCT]}, INDEX, code) is None
+
+
+def test_a_view_is_recreated_in_the_clone_from_the_run_s_sql_and_then_queryable():
+    code = {STG: {"compiled_code": 'select order_id, price * 2 as price from SR_PROD.raw.olist_order_items'}}
+    con = FakeCon({"dup_rows": (["DUP_ROWS"], [(3,)])})
+    client = FakeClient(con)
+    hyps = {"hypotheses": [{"cause": "doubled in staging", "where": "STAGING.STG_ITEMS.PRICE", "why": "E1",
+                            "sql": "select count(*) as dup_rows from STAGING.STG_ITEMS",
+                            "true_if": {"column": "dup_rows", "op": ">", "value": 0}}]}
+    model = ScriptedModel([hyps])
+    inv = Investigator(model, ModelSettings(num_ctx=8192, num_predict=512), CFG).run(
+        sandbox_client=client, snapshot="SR_BENCH_03", incident_id="INC-X", incident={"incident_kind": "FAILURE"},
+        diagnosis={"fault_class": "DATA", "root_node": STG, "cause": "x"}, index=INDEX, vital_nodes=[],
+        batch_date="", usage=Usage(), model_code=code)
+    ddl = [s for s in con.sql if s.startswith("create or replace view")]
+    assert ddl == ['create or replace view SR_SBX_INC_X_9."STAGING"."STG_ITEMS" as\n'
+                   "select order_id, price * 2 as price from SR_SBX_INC_X_9.raw.olist_order_items"]
+    assert inv.views_rebuilt == ["STAGING.STG_ITEMS"] and "STAGING.STG_ITEMS" in inv.tables
+    assert inv.confirmed is not None and client.dropped == ["SR_SBX_INC_X_9"]
+
+
+def test_view_sql_that_could_leave_the_clone_is_refused():
+    import pytest
+    from saferesolve.agent.investigate import view_ddl
+    with pytest.raises(ValueError):
+        view_ddl("SR_SBX_A_9", "STAGING.X", "select * from SR_ADMIN.OPS.RUN_LOG")
+    with pytest.raises(ValueError):
+        view_ddl("SR_SBX_A_9", "STAGING.X", "select 1; drop table y")
+    with pytest.raises(ValueError):
+        view_ddl("SR_PROD", "STAGING.X", "select 1")
+    assert '"SR_PROD"' not in view_ddl("SR_SBX_A_9", "STAGING.X", 'select * from "SR_PROD"."RAW"."T"')
+
+
+def test_only_checks_that_ran_can_rule_a_cause_out():
+    from saferesolve.agent.investigate import Hypothesis, Investigation
+    assert not Investigation(hypotheses=[Hypothesis(1, "a", status="error"), Hypothesis(2, "b", status="rejected")]).refuted
+    assert Investigation(hypotheses=[Hypothesis(1, "a", status="not_confirmed")]).refuted
+
+
+def test_where_and_why_are_required_in_every_cause():
+    from saferesolve.agent.investigate import SYSTEM, schema_for
+    item = schema_for(3)["properties"]["hypotheses"]["items"]
+    assert {"where", "why"} <= set(item["required"])
+    assert item["properties"]["where"]["minLength"] >= 3 and item["properties"]["why"]["minLength"] >= 5
+    assert 'never name a\n  column of your SELECT "_row_count"' in SYSTEM

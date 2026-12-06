@@ -1,0 +1,137 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per calendar day, plus the unknown date (date_key = -1).
+    columns:
+      - name: date_key
+        description: YYYYMMDD integer; -1 is the unknown date that facts use when a milestone is missing.
+        data_tests: [unique, not_null]
+      - name: date_day
+        description: The calendar date; null for the unknown row.
+
+  - name: dim_customer
+    description: One row per person (customer_unique_id), Type 1, plus the unknown member.
+    columns:
+      - name: customer_key
+        description: Surrogate key, md5(customer_unique_id); md5('-1') is the unknown member.
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        description: Natural key, the person across all their orders.
+        data_tests: [unique, not_null]
+      - name: state
+        description: State from the person's latest order.
+
+  - name: dim_product
+    description: One row per product with Portuguese and English category, plus the unknown member.
+    columns:
+      - name: product_key
+        description: Surrogate key, md5(product_id); md5('-1') is the unknown member.
+        data_tests: [unique, not_null]
+      - name: product_id
+        description: Natural key from the source.
+        data_tests: [unique, not_null]
+      - name: category_name_en
+        description: English category; falls back to the Portuguese name when there is no translation.
+
+  - name: dim_seller
+    description: One row per seller, plus the unknown member.
+    columns:
+      - name: seller_key
+        description: Surrogate key, md5(seller_id); md5('-1') is the unknown member.
+        data_tests: [unique, not_null]
+      - name: seller_id
+        description: Natural key from the source.
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: Accumulating snapshot, one row per order, re-merged when the order, its items, payments or review change.
+    columns:
+      - name: order_id
+        description: Grain of the fact.
+        data_tests: [unique, not_null]
+      - name: customer_key
+        description: Points to dim_customer; the unknown member when the lookup fails.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_customer'), field: customer_key}
+      - name: is_counted
+        description: False for canceled and unavailable orders; only counted orders add to GMV.
+      - name: items_value
+        description: Sum of item prices on the order (the order's GMV when counted).
+      - name: purchase_date_key
+        description: Purchase date; points to dim_date.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: approved_date_key
+        description: Payment approval date, or -1 if not yet approved.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: delivered_to_carrier_date_key
+        description: Hand-over to the carrier, or -1 if not yet shipped.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: delivered_to_customer_date_key
+        description: Delivery to the customer, or -1 if not yet delivered.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: estimated_delivery_date_key
+        description: Estimated delivery date shown at purchase.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: last_change_at
+        description: Latest change across the order, items, payments and review; the incremental watermark.
+
+  - name: fct_order_items
+    description: One row per order line.
+    columns:
+      - name: order_item_key
+        description: Grain of the fact.
+        data_tests: [unique, not_null]
+      - name: product_key
+        description: Points to dim_product; the unknown member when the lookup fails.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_product'), field: product_key}
+      - name: seller_key
+        description: Points to dim_seller; the unknown member when the lookup fails.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_seller'), field: seller_key}
+      - name: customer_key
+        description: Points to dim_customer.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_customer'), field: customer_key}
+      - name: purchase_date_key
+        description: Purchase date of the order; points to dim_date.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: price
+        description: Item price in BRL.
+
+  - name: fct_payments
+    description: One row per payment.
+    columns:
+      - name: payment_key
+        description: Grain of the fact.
+        data_tests: [unique, not_null]
+      - name: customer_key
+        description: Points to dim_customer.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_customer'), field: customer_key}
+      - name: purchase_date_key
+        description: Purchase date of the order; points to dim_date.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: payment_value
+        description: Amount of this payment in BRL.
