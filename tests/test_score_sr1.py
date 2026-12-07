@@ -97,7 +97,7 @@ def test_the_report_has_metrics_baseline_and_paired_deltas(tmp_path):
     assert "- **Ground truth:** SOURCE · olist_order_items: Extra discount column in the items file" in md
     assert ("- **A · seed 42** (correct_escalation): SOURCE · olist_order_items: The items file has an undeclared "
             "column discount.") in md
-    assert lines[0].split(",")[-2:] == ["cause", "expected_cause"]
+    assert lines[0].split(",")[-3:] == ["cause", "expected_cause", "planted_change"]
 
 
 def test_a_label_file_without_classes_names_its_fields_only(tmp_path, capsys):
@@ -106,3 +106,115 @@ def test_a_label_file_without_classes_names_its_fields_only(tmp_path, capsys):
     with pytest.raises(SystemExit) as e:
         s.load_labels(tmp_path / "labels.yml")
     assert "kind, secret_answer" in str(e.value) and "y" not in str(e.value).split("fields are:")[1].split(".")[0]
+
+
+def test_a_nested_or_named_description_is_found_and_fields_list_names_only(tmp_path, capsys):
+    s = scorer()
+    (tmp_path / "labels.yml").write_text(
+        "SFB_03:\n  fault_class: CODE\n  root_node: dim_date\n  fault: {kind: macro, text_of_fault: Month times ten}\n"
+        "SFB_04:\n  fault_class: DATA\n  root_node: x\n  details: Prices halved\n", encoding="utf-8")
+    labels = s.load_labels(tmp_path / "labels.yml")
+    assert labels["SFBENCH_04"]["cause"] == "Prices halved"                 # a known name at the top level
+    assert labels["SFBENCH_03"]["cause"] == ""                              # unknown nested name: not guessed
+    s.CAUSE_FIELD = "fault.text_of_fault"                                   # --cause-field
+    try:
+        assert s.load_labels(tmp_path / "labels.yml")["SFBENCH_03"]["cause"] == "Month times ten"
+    finally:
+        s.CAUSE_FIELD = None
+    assert s.main(["--labels", str(tmp_path / "labels.yml"), "--fields"]) == 0
+    out = capsys.readouterr().out
+    assert "fault.text_of_fault  (str)" in out and "Month times ten" not in out and "Prices halved" not in out
+
+
+def test_the_planted_code_edit_is_shown_as_the_ground_truth(tmp_path):
+    s = scorer()
+    (tmp_path / "labels.yml").write_text(
+        "SFB_09:\n  fault_class: CODE\n  root_node: fct_order_items\n"
+        "  fault:\n    kind: code_edit\n    file: models/core/fct_order_items.sql\n"
+        "    find: \"    group by order_id\"\n    replace: \"    group by order_id, product_id\"\n"
+        "SFB_10:\n  fault_class: SOURCE\n  root_node: raw.olist_order_items\n"
+        "  changes: [{kind: add_column, table: order_items, name: discount, value: '0'}]\n", encoding="utf-8")
+    labels = s.load_labels(tmp_path / "labels.yml")
+    assert labels["SFBENCH_09"]["planted"] == (
+        "code_edit in models/core/fct_order_items.sql: `group by order_id` -> `group by order_id, product_id`")
+    assert labels["SFBENCH_10"]["planted"] == "add_column in order_items (name=discount, value=0)"
+    write(tmp_path, "A", 42, [row("SFBENCH_09", "escalated", "CODE", "fct_order_items")])
+    assert s.main(["--eval-dir", str(tmp_path / "eval"), "--labels", str(tmp_path / "labels.yml"), "--split", "all",
+                   "--out", str(tmp_path / "out")]) == 0
+    md = (tmp_path / "out" / "report.md").read_text(encoding="utf-8")
+    assert ("- **Planted change:** code_edit in models/core/fct_order_items.sql: `group by order_id` -> "
+            "`group by order_id, product_id`") in md
+    assert "## Ground truth per incident" in md
+    assert ("| SFBENCH_09 | CODE · fct_order_items | code_edit in models/core/fct_order_items.sql: `group by order_id` "
+            "-> `group by order_id, product_id` |") in md
+    head = (tmp_path / "out" / "outcomes.csv").read_text(encoding="utf-8").splitlines()[0]
+    assert head.endswith("expected_cause,planted_change")
+
+
+def test_the_planted_change_is_read_from_the_fault_file_the_label_names(tmp_path, capsys):
+    s = scorer()
+    (tmp_path / "faults").mkdir()
+    (tmp_path / "faults" / "FX-CODE-09.yml").write_text(
+        "id: FX-CODE-09\nkind: code_edit\nfile: models/core/fct_order_items.sql\n"
+        "find: \"    group by order_id\"\nreplace: \"    group by order_id, product_id\"\n"
+        "description: Order items grouped by order only\n", encoding="utf-8")
+    (tmp_path / "faults" / "other.yml").write_text(
+        "pipeline: SFBENCH_10\nkind: drop_file\ntable: order_items\n", encoding="utf-8")
+    (tmp_path / "labels.yml").write_text(
+        "SFB_09: {fault_class: CODE, root_node: fct_order_items, fault: FX-CODE-09}\n"
+        "SFB_10: {fault_class: SOURCE, root_node: raw.olist_order_items}\n", encoding="utf-8")
+    labels = s.load_labels(tmp_path / "labels.yml")
+    assert labels["SFBENCH_09"]["planted"] == (
+        "code_edit in models/core/fct_order_items.sql: `group by order_id` -> `group by order_id, product_id`")
+    assert labels["SFBENCH_09"]["cause"] == "Order items grouped by order only"      # taken from the fault file
+    assert labels["SFBENCH_10"]["planted"] == "drop_file in order_items"             # matched by its incident
+    assert s.main(["--labels", str(tmp_path / "labels.yml"), "--fields"]) == 0
+    out = capsys.readouterr().out
+    assert "fault files found beside it: 2" in out and "find  (str)" in out and "group by" not in out
+
+
+def test_labels_are_joined_to_fault_files_through_an_incident_list(tmp_path):
+    s = scorer()
+    (tmp_path / "faults").mkdir()
+    (tmp_path / "faults" / "FC-CODE-03.yml").write_text(
+        "id: FC-CODE-03\nkind: code_edit\nfile: models/core/fct_order_items.sql\n"
+        "find: \"    group by order_id\"\nreplace: \"    group by order_id, product_id\"\n"
+        "description: Items are grouped by order only, so products merge\n", encoding="utf-8")
+    (tmp_path / "snowflake").mkdir()
+    (tmp_path / "snowflake" / "index.yml").write_text(
+        "incidents:\n  SFBENCH_09: {fault: FC-CODE-03, expected_class: CODE}\n", encoding="utf-8")
+    (tmp_path / "labels.yml").write_text(
+        "SFB_09: {fault_class: CODE, root_node: fct_order_items, review_notes: ok}\n", encoding="utf-8")
+    lab = s.load_labels(tmp_path / "labels.yml")["SFBENCH_09"]
+    assert lab["planted"] == (
+        "code_edit in models/core/fct_order_items.sql: `group by order_id` -> `group by order_id, product_id`")
+    assert lab["cause"] == "Items are grouped by order only, so products merge"
+
+
+def test_a_single_demo_incident_is_scored_against_the_demo_index(tmp_path):
+    """eval_demo.ps1: runs in eval/custom, answers from a demo index.yml ({incidents: {SFBENCH_nn: {fault, ...}}}) and
+    its fault files. The demo labels give no acceptable actions, so the plan is shown but not judged."""
+    s = scorer()
+    gt = tmp_path / "gt"
+    (gt / "faults").mkdir(parents=True)
+    (gt / "faults" / "DM-CODE-01.yml").write_text(
+        "id: DM-CODE-01\nkind: code_edit\nfile: models/staging/stg_olist__order_payments.sql\n"
+        "find: \"md5(order_id || '-' || payment_sequential)\"\nreplace: \"md5(order_id)\"\n", encoding="utf-8")
+    (gt / "index.yml").write_text(
+        "incidents:\n  SFBENCH_53: {fault: DM-CODE-01, expected_class: CODE, kind: code_edit,\n"
+        "               description: payment_key loses payment_sequential so split payments share a key}\n",
+        encoding="utf-8")
+    d = tmp_path / "eval" / "custom" / "A" / "42"
+    d.mkdir(parents=True)
+    (d / "runs.jsonl").write_text(json.dumps(row(
+        "SFBENCH_53", "awaiting_human", "CODE", "model.olist_dbt.stg_olist__order_payments",
+        ["revert_model_sql", "run_tests"], cause="payment_key no longer includes payment_sequential.")) + "\n",
+        encoding="utf-8")
+    assert s.main(["--eval-dir", str(tmp_path / "eval"), "--labels", str(gt / "index.yml"), "--split", "custom",
+                   "--out", str(tmp_path / "out")]) == 0
+    md = (tmp_path / "out" / "report.md").read_text(encoding="utf-8")
+    assert "| SFBENCH_53 | A | 42 | CODE · stg_olist__order_payments | CODE · any root |" in md
+    assert "correct_diagnosis_plan_unscored" in md
+    assert ("code_edit in models/staging/stg_olist__order_payments.sql: `md5(order_id || '-' || payment_sequential)` "
+            "-> `md5(order_id)`") in md
+    assert "payment_key loses payment_sequential so split payments share a key" in md

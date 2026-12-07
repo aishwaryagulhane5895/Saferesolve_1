@@ -1,5 +1,7 @@
 # SafeResolve architecture
 
+> SafeResolve, a guardrailed agentic AI system that detects, diagnoses, and recommends repairs for data pipeline failures in Snowflake and dbt.
+
 ## 1. Purpose
 
 SafeResolve tests whether data-pipeline incidents can be resolved reliably and at minimal cost using a small, locally
@@ -51,6 +53,74 @@ is frozen as a zero-copy snapshot `SR_BENCH_nn`. SafeResolve only reads it (`SR_
 
 Details, Snowflake schema diagram, source (RAW) schema, core star schema and mart star schema:
 **[host_architecture.md](host_architecture.md)**.
+
+#### Snowflake layout
+
+| Database | Holds |
+|---|---|
+| `SR_ADMIN` | administration, kept apart from the data: the run register, the run archive and the clone procedures |
+| `SR_PROD` | the pipeline's data: `RAW`, `STAGING`, `INTERMEDIATE`, `CORE`, `MARTS` |
+| `SR_WARM`, `SR_BASELINE` | clean starting points used to reset `SR_PROD` between incidents |
+| `SR_BENCH_nn` | a frozen snapshot of each incident |
+| `SR_SBX_…` | temporary investigation clones |
+
+```
+SR_ADMIN
+├── OPS                     bookkeeping
+│   ├── RUN_LOG             one row per run: archive, pipeline, PASS/FAIL, reason, times
+│   ├── SANDBOX_REGISTRY    one row per clone: name, created, dropped
+│   ├── CREATE_SANDBOX()    owner's-rights procedure: make a clone
+│   └── DROP_SANDBOX()      owner's-rights procedure: drop a clone
+└── ARTIFACTS               the run archive
+    ├── RUN_ARCHIVE         stage: each run's files (manifest, run results, dbt log, vitals, failing rows)
+    └── ARTIFACT_INDEX      one row per archived file, with its SHA-256
+```
+
+A run is archived in four steps: dbt runs; its files are uploaded to `RUN_ARCHIVE`; one `ARTIFACT_INDEX` row is written
+per file, with its hash; one `RUN_LOG` row is written for the run. Detect reads in the same order and hashes every file
+again before trusting it.
+
+#### Naming conventions
+
+| Name | Pattern | Example |
+|---|---|---|
+| Archive | `<PIPELINE>__<UTC start>__<PASS\|FAIL>` | `SFBENCH_53__20261206T163307.709Z__FAIL` |
+| Incident | `INC-<first 12 hex of SHA-256(archive)>` | `INC-a565641e7a6e` |
+| Snapshot | `SR_BENCH_<nn>`: `CREATE OR REPLACE DATABASE SR_BENCH_nn CLONE SR_PROD` right after the run | `SR_BENCH_53` |
+| Investigation clone | `SR_SBX_<incident token>_<attempt>`: the incident id in upper case with `-` → `_`, attempt `9` | `SR_SBX_INC_6806A081A599_9` |
+
+A clone may be made only of `SR_PROD` or `SR_BENCH_<nn>`, and only `SR_SBX_…` names may be dropped; the code checks
+every name before any SQL is sent. A CODE fault confirmed from the code diff needs no clone.
+
+#### Account management and security
+
+- **One service user per job:**
+  - `SR_READ_USER` reads the archive and the snapshots;
+  - `SR_SANDBOX_USER` makes and drops clones only through the two procedures, and cannot see `SR_PROD`;
+  - `SR_HARNESS_USER` builds incidents and is never used by the incident run.
+
+  The role is set by the code at connect time.
+- **Key pairs, no passwords:** one encrypted key per user (`SNOWFLAKE_JWT`). Keys are kept outside the project, mounted
+  read-only into the containers, and git-ignored.
+- **Passphrases only in the environment:**
+  - read from `.env` (git-ignored) or typed masked;
+  - passed to Docker by name, never written into the image;
+  - cleared after the scripts finish;
+  - hidden from printed settings, never logged, and blocked from model context by the leak guard.
+- **Controlled writes:**
+  - investigation SQL passes the SQL guard (one SELECT, allowlisted tables, rewritten to the clone, 50-row cap) under
+    a 60-second statement timeout;
+  - SafeResolve never writes to `SR_PROD`, and the repair plan is never executed.
+- **Traceability:** every query is tagged (`sr_read`, `sr_sandbox`, `sr_harness`, dbt's `olist_dbt`). Every clone is
+  recorded in `SANDBOX_REGISTRY`, and every archived file is sealed with a SHA-256.
+- **Connection hygiene and cost:**
+  - UTC sessions;
+  - 30-second login and 120-second network timeouts, with up to 3 retries for network errors only;
+  - an extra-small warehouse;
+  - zero-copy clones, dropped straight after use.
+
+The role grants and the procedures themselves are created by the Snowflake setup scripts, outside this repository.
+Full details: **[snowflake.md](snowflake.md)**. Proof queries: **[demo/snowflake_proof.sql](demo/snowflake_proof.sql)**.
 
 ### 3.2 Fault injection, demo builder and ground truth
 
@@ -331,3 +401,10 @@ Images for 3.12 to 3.15 from `images/make_component_svgs.py`.
 3. **More knowledge sources for the agents:** give the Diagnosis agent episodic memory of past incidents and their
    confirmed causes (today only the Repair agent reads episodes), and add learned procedural memory, step-by-step
    procedures generalised from approved fixes, so the agents rely on more than lessons.
+4. **Real historical dbt logs:** SafeResolve was built and evaluated on planted faults and a short, generated run
+   history. In a real deployment, a team would have months of dbt run logs: both failed runs, with the errors and the
+   fixes that resolved them, and successful runs. I expect that history to improve the system (a hypothesis, not yet
+   tested): a vitals baseline learned from many real clean runs, more approved fixes in the lesson memory, playbook
+   rules drawn from recurring real error signatures, and evidence that reflects the faults that actually occur. It
+   could be measured by replaying a real dbt history and comparing results with and without the historical lessons
+   and baseline. Only approved fixes become lessons, so the benefit depends on the history being reviewed.

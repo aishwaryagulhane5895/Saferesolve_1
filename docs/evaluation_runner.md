@@ -1,5 +1,8 @@
 # Evaluation runner
 
+> The simplest way: `scripts\eval.ps1` runs every condition and seed and scores them in one command. See
+> [Evaluation in one page](evaluation_quickstart.md). This page explains the parts underneath.
+
 `evaluation/run_eval.py` runs one ablation condition with one seed over a list of benchmark incidents. It then
 gathers one row per run from the files the run wrote. `scripts/run_eval_A.ps1` runs condition A (full system, cold
 memory) for every seed in Docker.

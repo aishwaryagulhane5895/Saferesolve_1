@@ -31,7 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SUCCESS = ("correct_close", "correct_diagnosis_good_plan", "correct_escalation")
 OUTCOMES = ("correct_close", "false_alarm", "missed_incident", "wrong_diagnosis", "correct_diagnosis_good_plan",
-            "correct_diagnosis_wrong_plan", "correct_escalation", "unneeded_escalation", "run_error")
+            "correct_diagnosis_wrong_plan", "correct_escalation", "unneeded_escalation",
+            "correct_diagnosis_plan_unscored", "correct_diagnosis_escalated_unscored", "run_error")
 CHECK_ACTIONS = {"run_tests", "profile_batch"}                 # read-only check steps: never the fix itself
 CLEAN_WORDS = {"none", "clean", "healthy", "no_fault", "pass"}      # a missing class is never read as clean
 
@@ -73,17 +74,193 @@ def label_from(rec: dict) -> dict:
     health = str(_first(rec, "expected_health", "health") or "").upper()
     clean = bool(clean_flag) if clean_flag is not None else (health == "HEALTHY" or (cls is not None and str(cls).lower() in CLEAN_WORDS))
     roots = _as_list(_first(rec, "root_node", "expected_root", "root", "root_nodes", "expected_roots", "table", "model"))
-    actions = _as_list(_first(rec, "acceptable_actions", "expected_actions", "fix_actions", "actions", "expected_fix",
-                              "fix"))
+    raw_actions = _first(rec, "acceptable_actions", "expected_actions", "fix_actions", "actions", "expected_fix", "fix")
+    actions = _as_list(raw_actions)
     outcome = str(_first(rec, "expected_outcome", "expected_path", "resolution") or "").lower()
     person = _first(rec, "needs_person", "escalate", "expected_escalation", "human_fix")
     needs_person = bool(person) if person is not None else ("escalat" in outcome or "person" in outcome
                                                             or (not actions and not clean))
-    cause = _first(rec, "cause", "expected_cause", "root_cause", "description", "summary", "fault", "explanation",
-                   "note", "what")
+    cause = label_cause(rec)
     return {"clean": clean, "fault_class": None if clean else str(cls or "").upper() or None,
             "roots": [short(r) for r in roots], "actions": [a for a in actions if a], "needs_person": needs_person,
-            "cause": " ".join(str(cause).split()) if isinstance(cause, (str, int, float)) else ""}
+            "cause": " ".join(str(cause).split()) if isinstance(cause, (str, int, float)) else "",
+            "planted": planted_change(rec),
+            # whether the label says how the fault should be handled (a fix or a person); demo labels do not
+            "plan_labelled": raw_actions is not None or person is not None or bool(outcome)}
+
+
+CAUSE_NAMES = ("cause", "expected_cause", "root_cause", "description", "summary", "explanation", "fault", "note",
+               "what", "details", "reason", "story")
+CAUSE_FIELD = None                                 # --cause-field: an exact (dotted) field name, e.g. fault.description
+
+
+def label_cause(rec: dict):
+    """The label's description of the fault: the --cause-field path when given; otherwise the first known name at the
+    top level, or one level down inside a nested block (e.g. fault: {description: ...})."""
+    if CAUSE_FIELD:
+        v = rec
+        for part in CAUSE_FIELD.split("."):
+            v = v.get(part) if isinstance(v, dict) else None
+        return v if isinstance(v, (str, int, float)) else None
+    v = _first(rec, *CAUSE_NAMES)
+    if isinstance(v, (str, int, float)) and " " in str(v).strip():     # a one-word value is an id, not a description
+        return v
+    for block in [v] + [x for x in rec.values() if isinstance(x, dict)]:
+        if isinstance(block, dict):
+            inner = _first(block, *CAUSE_NAMES)
+            if isinstance(inner, (str, int, float)):
+                return inner
+    return None
+
+
+def _flat(v) -> str:
+    return " ".join(str(v).split())
+
+
+def planted_change(rec: dict) -> str:
+    """The planted fault itself, when the label carries its definition (the fault injector's fields): a code edit's
+    file and find -> replace, a renamed or added column, a missing file, rows changed or duplicated. Looked for at the
+    top level, one level down, or in a list of changes. "" when the label has none."""
+    blocks = [rec] + [x for x in rec.values() if isinstance(x, dict)]
+    for x in rec.values():
+        if isinstance(x, list):
+            blocks += [y for y in x if isinstance(y, dict)]
+    out = []
+    for b in blocks:
+        kind = str(b.get("kind") or b.get("type") or b.get("fault_kind") or "").strip()
+        where = b.get("file") or b.get("table") or ""
+        if b.get("find") is not None and b.get("replace") is not None:
+            out.append(f"{kind or 'code_edit'}{' in ' + str(where) if where else ''}: "
+                       f"`{_flat(b['find'])}` -> `{_flat(b['replace'])}`")
+        elif b.get("from") is not None and b.get("to") is not None:
+            out.append(f"{kind or 'rename_column'}{' in ' + str(where) if where else ''}: "
+                       f"`{_flat(b['from'])}` -> `{_flat(b['to'])}`")
+        elif kind in ("add_column", "drop_file", "empty_batch", "skip_batch", "duplicate_rows", "batch_edit",
+                      "db_lock"):
+            extra = [f"{k}={_flat(b[k])}" for k in ("name", "value", "where", "set", "copies") if b.get(k) is not None]
+            out.append(f"{kind}{' in ' + str(where) if where else ''}" + (f" ({', '.join(extra)})" if extra else ""))
+    seen = []
+    for o in out:
+        if o not in seen:
+            seen.append(o)
+    return "; ".join(seen)
+
+
+def field_names(path: Path) -> list:
+    """The label file's field names and nested field names (e.g. fault.description), never their values."""
+    import yaml
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if isinstance(raw, dict):
+        for k in ("incidents", "labels", "benchmark", "items"):
+            if isinstance(raw.get(k), (dict, list)):
+                raw = raw[k]
+                break
+    recs = list(raw.values()) if isinstance(raw, dict) else list(raw) if isinstance(raw, list) else []
+    names = set()
+
+    def walk(d, prefix=""):
+        for k, v in d.items():
+            names.add(f"{prefix}{k}  ({type(v).__name__})")
+            if isinstance(v, dict):
+                walk(v, f"{prefix}{k}.")
+    for r in recs:
+        if isinstance(r, dict):
+            walk(r)
+    return sorted(names)
+
+
+_REF_FIELDS = ("fault", "fault_id", "fault_file", "fault_ref", "fault_name", "inject", "injected", "source_fault",
+               "id", "file", "spec")
+_INC_FIELDS = ("incident", "incident_id", "pipeline", "run", "archive", "benchmark_id", "bench")
+
+
+def load_faults(folder: Path) -> list:
+    """[(names, record)] for every fault file (*.yml, *.yaml) under folder; names are the lowercase ids it can be
+    referred to by (file name, its id field) and the incidents it names."""
+    import yaml
+    out = []
+    if not folder.is_dir():
+        return out
+    for f in sorted(list(folder.rglob("*.yml")) + list(folder.rglob("*.yaml"))):
+        try:
+            rec = yaml.safe_load(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(rec, dict):
+            continue
+        names = {f.stem.lower(), f.name.lower()}
+        for k in ("id", "fault_id", "name"):
+            if isinstance(rec.get(k), str):
+                names.add(rec[k].strip().lower())
+        for k in _INC_FIELDS:
+            vals = rec.get(k)
+            for v in (vals if isinstance(vals, list) else [vals]):
+                if isinstance(v, str) and v.strip():
+                    names.add("inc:" + incident_key(v))
+        out.append((names, rec))
+    return out
+
+
+def load_fault_map(folder: Path, skip: tuple = ()) -> dict:
+    """{SFBENCH_nn: fault id} from the incident lists the incident builders write next to the labels (for example an
+    index.yml of {incidents: {SFBENCH_nn: {fault: ...}}} or a runs.jsonl of {id, fault}). Any yml, json or jsonl file
+    under folder is read, except the fault files and the label file."""
+    import json
+    import yaml
+    out = {}
+
+    def take(key, rec):
+        if isinstance(rec, dict) and isinstance(rec.get("fault"), str) and rec["fault"].strip():
+            k = key or _first(rec, "id", "incident", "incident_id", "pipeline", "name", "run", "archive")
+            if isinstance(k, str) and re.search(r"(?i)SFB", k):
+                out.setdefault(incident_key(k), rec["fault"].strip())
+
+    if not folder.is_dir():
+        return out
+    for f in sorted(folder.rglob("*")):
+        if not f.is_file() or f.suffix.lower() not in (".yml", ".yaml", ".json", ".jsonl") or f.resolve() in skip:
+            continue
+        if "faults" in [x.lower() for x in f.relative_to(folder).parts[:-1]]:
+            continue
+        try:
+            text = f.read_text(encoding="utf-8")
+            if f.suffix.lower() == ".jsonl":
+                data = [json.loads(ln) for ln in text.splitlines() if ln.strip()]
+            elif f.suffix.lower() == ".json":
+                data = json.loads(text)
+            else:
+                data = yaml.safe_load(text)
+        except Exception:
+            continue
+        if isinstance(data, dict) and isinstance(data.get("incidents"), dict):
+            data = data["incidents"]
+        if isinstance(data, dict):
+            for k, v in data.items():
+                take(k if isinstance(k, str) else None, v)
+        elif isinstance(data, list):
+            for v in data:
+                take(None, v)
+    return out
+
+
+def match_fault(label_rec: dict, inc: str, faults: list):
+    """The fault file a label refers to: by a reference field (its id or file name), else by the incident it names."""
+    refs = set()
+    for k in _REF_FIELDS:
+        v = label_rec.get(k)
+        if isinstance(v, str) and v.strip():
+            refs |= {v.strip().lower(), Path(v.strip()).stem.lower(), Path(v.strip()).name.lower()}
+        elif isinstance(v, dict):
+            for kk in ("id", "fault_id", "file", "name"):
+                if isinstance(v.get(kk), str):
+                    refs |= {v[kk].strip().lower(), Path(v[kk].strip()).stem.lower()}
+    for names, rec in faults:
+        if refs & names:
+            return rec
+    for names, rec in faults:
+        if "inc:" + inc in names:
+            return rec
+    return None
 
 
 def load_labels(path: Path) -> dict:
@@ -106,6 +283,22 @@ def load_labels(path: Path) -> dict:
     labels = {incident_key(k): label_from(v) for k, v in recs if k}
     if not labels:
         sys.exit(f"error: no incident labels could be read from {path}")
+    # The planted fault is often defined in its own file (the fault injector's YAML) that the label only names:
+    # read it from the faults folder beside the label file and take the planted change (and description) from there.
+    faults = load_faults(path.parent / "faults")
+    fault_map = load_fault_map(path.parent, skip=(path.resolve(),)) if faults else {}
+    if faults:
+        for k, v in recs:
+            if not k:
+                continue
+            lab = labels[incident_key(k)]
+            mapped = fault_map.get(incident_key(k))
+            fault = match_fault(dict(v, fault=mapped) if mapped and not v.get("fault") else v, incident_key(k), faults)
+            if fault is not None:
+                lab["planted"] = lab.get("planted") or planted_change(fault)
+                if " " not in (lab.get("cause") or ""):      # empty, or only the fault's id: use the file's text
+                    c = label_cause(fault)
+                    lab["cause"] = _flat(c) if isinstance(c, (str, int, float)) else ""
     faults = [k for k, v in labels.items() if not v["clean"]]
     if faults and not any(labels[k]["fault_class"] for k in faults):
         keys = sorted({kk for _, v in recs for kk in v})          # field names only, never values
@@ -130,6 +323,9 @@ def score_run(row: dict, lab: dict) -> tuple:
     if not (cls_ok and root_ok):
         return "wrong_diagnosis", "diagnosis"
     fixes = [a for a in (row.get("plan_actions") or []) if a not in CHECK_ACTIONS]
+    if not lab.get("plan_labelled", True):             # the label does not say how to handle it: the plan is not judged
+        return ("correct_diagnosis_plan_unscored" if status == "awaiting_human"
+                else "correct_diagnosis_escalated_unscored"), ""
     if status == "awaiting_human":
         good = bool(fixes) and bool(lab["actions"]) and set(fixes) <= set(lab["actions"])
         return ("correct_diagnosis_good_plan", "") if good else ("correct_diagnosis_wrong_plan", "repair")
@@ -156,7 +352,7 @@ def stop_component(row: dict) -> str:
 def read_runs(eval_dir: Path, wanted: set, split: str = "all") -> list:
     """Rows of eval/<split>/<condition>/<seed>/runs.jsonl; split "all" reads the dev and held-out folders."""
     rows = []
-    folders = ["dev", "heldout"] if split == "all" else [split]
+    folders = ["dev", "heldout"] if split == "all" else [split]           # "custom": runs of chosen incidents
     files = [f for s in folders for f in sorted((eval_dir / s).glob("*/*/runs.jsonl"))]
     for f in files:
         cond, seed = f.parent.parent.name, f.parent.name
@@ -173,7 +369,7 @@ def read_runs(eval_dir: Path, wanted: set, split: str = "all") -> list:
 
 
 def split_list(split: str) -> set:
-    if split == "all":
+    if split in ("all", "custom"):
         return set()
     p = ROOT / "evaluation" / f"{split}.txt"
     if not p.is_file():
@@ -281,7 +477,8 @@ def diagnoses(rows: list, labels: dict) -> list:
                     "plan": [a for a in (r.get("plan_actions") or [])],
                     "expected_actions": (lab or {}).get("actions") or [],
                     "cause": " ".join(str(r.get("cause") or "").split())[:400],
-                    "expected_cause": (lab or {}).get("cause") or ""})
+                    "expected_cause": (lab or {}).get("cause") or "",
+                    "planted": (lab or {}).get("planted") or ""})
     return out
 
 
@@ -300,6 +497,15 @@ def report_md(result: dict, split: str) -> str:
                      f"{pct(m['detection_precision'])} | {pct(m['consistency'])} | {m['avg_tokens']} | "
                      f"{m['avg_wall_seconds']} |")
     lines.append(f"| always-escalate | – | {pct(result['baseline']['success_rate'])} | – | – | – | – | – | – | – | – |")
+    gt = {}
+    for d in result.get("diagnoses") or []:
+        gt.setdefault(d["incident"], d)
+    if gt:
+        lines += ["", "## Ground truth per incident", "",
+                  "| Incident | Expected (class · root) | Planted change | Description |", "|---|---|---|---|"]
+        for inc, d in gt.items():
+            lines.append(f"| {inc} | {d['expected']} | {(d.get('planted') or '–').replace('|', '/')} | "
+                         f"{(d.get('expected_cause') or '–').replace('|', '/')} |")
     lines += ["", "## Outcome mix", "", "| Condition | " + " | ".join(OUTCOMES) + " |",
               "|---" * (len(OUTCOMES) + 1) + "|"]
     for c, m in conds.items():
@@ -326,6 +532,8 @@ def report_md(result: dict, split: str) -> str:
     for inc, ds in by_inc.items():
         lines += [f"### {inc}", "", f"- **Ground truth:** {ds[0]['expected']}"
                   + (f": {ds[0]['expected_cause']}" if ds[0].get("expected_cause") else "")]
+        if ds[0].get("planted"):
+            lines.append(f"- **Planted change:** {ds[0]['planted']}")
         for d in ds:
             text = d["cause"] or ("closed healthy" if d["safe_resolve"] == "closed healthy" else "no cause given")
             lines.append(f"- **{d['condition']} · seed {d['seed']}** ({d['outcome']}): {d['safe_resolve']}: {text}")
@@ -339,9 +547,41 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python evaluation/score_sr1.py")
     ap.add_argument("--eval-dir", default=str(ROOT / "eval"))
     ap.add_argument("--labels", default=str(ROOT / ".ground_truth" / "benchmark" / "labels.yml"))
-    ap.add_argument("--split", choices=("heldout", "dev", "all"), default="heldout")
+    ap.add_argument("--split", choices=("heldout", "dev", "all", "custom"), default="heldout",
+                    help="custom = the runs started for chosen incidents (eval/custom/)")
     ap.add_argument("--out", default="")
+    ap.add_argument("--fields", action="store_true",
+                    help="print the label file's field names (never values) and stop")
+    ap.add_argument("--cause-field", default="",
+                    help="the label field that holds the fault description, e.g. description or fault.summary")
     a = ap.parse_args(argv)
+    global CAUSE_FIELD
+    CAUSE_FIELD = a.cause_field or None
+    if a.fields:
+        p = Path(a.labels)
+        if not p.is_file():
+            sys.exit(f"error: label file not found: {p}")
+        print("label fields (names and types only):")
+        for n in field_names(p):
+            print("  " + n)
+        faults = load_faults(p.parent / "faults")
+        print(f"fault files found beside it: {len(faults)}")
+        linked = load_fault_map(p.parent, skip=(p.resolve(),))
+        print(f"incidents linked to a fault file by an incident list: {len(linked)}")
+        if faults:
+            names = set()
+
+            def walk(d, prefix=""):
+                for k, v in d.items():
+                    names.add(f"{prefix}{k}  ({type(v).__name__})")
+                    if isinstance(v, dict):
+                        walk(v, f"{prefix}{k}.")
+            for _, rec in faults:
+                walk(rec)
+            print("fault file fields (names and types only):")
+            for n in sorted(names):
+                print("  " + n)
+        return 0
     labels = load_labels(Path(a.labels))
     rows = read_runs(Path(a.eval_dir), split_list(a.split), a.split)
     rows = [r for r in rows if r["incident"] in labels] + [
@@ -365,14 +605,14 @@ def main(argv=None) -> int:
         w = csv.writer(f)
         w.writerow(["condition", "seed", "incident", "outcome", "failed_component", "status", "fault_class",
                     "root_node", "expected_class", "expected_root", "plan_actions", "expected_actions", "cause",
-                    "expected_cause"])
+                    "expected_cause", "planted_change"])
         for r in sorted(rows, key=lambda r: (r["condition"], r["seed"], r["incident"])):
             lab = labels.get(r["incident"]) or {}
             w.writerow([r["condition"], r["seed"], r["incident"], r["outcome"], r.get("component", ""),
                         r.get("status"), r.get("fault_class"), r.get("root_node"),
                         "clean" if lab.get("clean") else lab.get("fault_class") or "", " or ".join(lab.get("roots") or []),
                         " ".join(r.get("plan_actions") or []), " ".join(lab.get("actions") or []),
-                        " ".join(str(r.get("cause") or "").split()), lab.get("cause") or ""])
+                        " ".join(str(r.get("cause") or "").split()), lab.get("cause") or "", lab.get("planted") or ""])
     (out / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     (out / "report.md").write_text(report_md(result, a.split), encoding="utf-8")
     print(f"scored {len(rows)} run(s) in {len(conds)} condition(s): {', '.join(conds)} -> {out}")
