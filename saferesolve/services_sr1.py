@@ -135,7 +135,8 @@ class Sr1Services(CoreServices):
             return reviewer.exact_facts(s.get("repair") or {}, getattr(ins, "model_code", None) or {},
                                         getattr(getattr(ins, "evidence", None), "items", None) or [], repo,
                                         s.get("incident_id", ""),
-                                        (d.root_node if d is not None else None) or c["incident"].get("root_node") or "")
+                                        (d.root_node if d is not None else None) or c["incident"].get("root_node") or "",
+                                        c["incident"].get("macro_changes") or {})
         except Exception as e:                            # the steps still come, just less specific
             log.info("    reviewer steps: exact facts unavailable (%s)", type(e).__name__)
             return ""

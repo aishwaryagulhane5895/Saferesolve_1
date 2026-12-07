@@ -127,7 +127,7 @@ def _name(uid: str) -> str:
 
 
 def exact_facts(plan: dict, model_code: dict, evidence_items=None, repo=None, incident_id: str = "",
-                root_node: str = "") -> str:
+                root_node: str = "", macro_changes: dict = None) -> str:
     """Lines the reviewer steps must use verbatim: the error, each change (file, line before -> after), the dbt
     commands, the decision commands. Empty when nothing is known."""
     lines, models = [], []
@@ -160,6 +160,15 @@ def exact_facts(plan: dict, model_code: dict, evidence_items=None, repo=None, in
             lines.append(f"Command: dbt test --select {_name(p['select']).rstrip('+')}+")
         elif a == "rerun_build":
             lines.append("Command: dbt build")
+    for mname, mc in (macro_changes or {}).items():           # a changed macro: the line a person restores
+        diff = mc.get("diff") or []
+        old = [d[2:] for d in diff if d.startswith("+ ")]
+        new = [d[2:] for d in diff if d.startswith("- ")]
+        for o, n in zip(old, new):
+            lines.append(f"Change in {mc.get('path')} (macro {mname}): line `{o}` -> `{n}` (the reviewed version)")
+        if not (old and new):
+            lines.append(f"Change in {mc.get('path')}: restore macro {mname} from the repository")
+        models += [_name(u) for u in mc.get("users") or [] if _name(u) not in models]
     if not models and root_node.startswith("model."):
         models.append(_name(root_node))
         path = ((model_code or {}).get(root_node) or {}).get("path")

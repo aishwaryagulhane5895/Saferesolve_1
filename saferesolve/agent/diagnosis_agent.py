@@ -33,8 +33,10 @@ def summary(incident: dict, bundle, max_root_chars: int = 1500) -> str:
         # The key items are shown up front (root or load error, failing rows, the SQL, vitals), because a small model
         # often answers without reading the evidence. A code_change item goes first: it is added last to the bundle
         # and would otherwise fall outside the first six.
-        key = sorted((i for i in bundle.items if i.kind in ("root", "load_error", "code_change", "rows", "model_sql",
-                                                             "vital")), key=lambda i: i.kind != "code_change")[:6]
+        # A data_origin item (code-built: where differing data enters the project) goes first for the same reason.
+        key = sorted((i for i in bundle.items if i.kind in ("root", "load_error", "code_change", "data_origin", "rows",
+                                                             "model_sql", "vital")),
+                     key=lambda i: i.kind not in ("code_change", "data_origin"))[:6]
         budget = 5000
         for i in key or bundle.items[:1]:
             take = min(len(i.content), max_root_chars, budget)

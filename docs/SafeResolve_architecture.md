@@ -139,8 +139,11 @@ run-incident SFBENCH_nn`, which picks the newest archived run of that pipeline) 
 resumed. It reads the run from Snowflake as the read-only user and checks every file's SHA-256; an unverified run stops
 here and escalates. It then finds the root failing node, compares the run's business vitals with the baseline of
 earlier clean runs, and decides HEALTHY, UNHEALTHY or UNKNOWN. For an incident it builds a masked, scrubbed evidence
-bundle (E1..En), adds the code check (models whose SQL differs from the reviewed project) and, for a silent error, a
-read-only profile of the snapshot's data.
+bundle (E1..En), adds the code check (models whose SQL differs from the reviewed project, and project macros whose
+SQL differs, which count as changed code for every model that uses them) and, for a silent error, a
+read-only profile of the snapshot's data. When the profile finds a table whose batch-day values differ from earlier
+days, code adds a `data_origin` item: the first model that reads that table and its path to the flagged vital, so the
+Diagnosis agent names where the wrong values enter the project rather than where the effect shows.
 
 <img src="images/detect.svg" alt="Detect" width="520">
 

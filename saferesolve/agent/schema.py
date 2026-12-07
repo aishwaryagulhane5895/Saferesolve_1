@@ -29,12 +29,17 @@ class SchemaContext:
 
 
 def resolve(index: dict, name: str) -> Optional[str]:
-    """A unique_id from a unique_id, a node name or a test id without its hash suffix."""
+    """A unique_id from a unique_id, a node name, a warehouse name (schema.table or database.schema.table, e.g.
+    raw.olist_order_items) or a test id without its hash suffix."""
     name = (name or "").strip()
     if name in index:
         return name
     short = name.split(".")[-1] if name.count(".") >= 2 else name
     hits = [u for u, n in index.items() if n["name"] == short or n["name"] == name]
+    if not hits and 1 <= name.count(".") <= 2:               # a warehouse name: match the node's schema and table
+        schema, table = (p.strip('"').lower() for p in name.split(".")[-2:])
+        hits = [u for u, n in index.items() if (n.get("schema") or "").lower() == schema
+                and (n.get("table") or n.get("name") or "").lower() == table]
     if not hits:                                             # test.<proj>.<name>.<hash> written without the hash
         hits = [u for u, n in index.items() if n["kind"] == "test" and (u.endswith("." + name) or
                                                                         n["name"] == name.split(".")[0])]

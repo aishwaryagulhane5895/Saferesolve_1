@@ -30,11 +30,14 @@ Procedure:
    (bad values, duplicates, missing rows in raw data), it is DATA. Root node = the model to fix, not the test.
    If the summary says (checked by code) that no model's code differs from the reviewed project, it is not CODE.
    Attribute each changed line of a code_change item only to the model named on it. For CODE, root_node must be
-   a changed model whose diff explains the failing test.
+   a changed model whose diff explains the failing test. A MACRO CHANGED item is changed code too: the root is
+   the model named as using the macro (its own SQL is unchanged), and the fault class is CODE.
    Values that are wrong while every model's code is unchanged and every file loaded came in with the data: DATA.
    A silent error (no failing node, vitals out of range): root_node is the model where the wrong values start,
-   chosen from the vitals and lineage given (the model a vital is read from, or one upstream of it). Use only node
-   ids shown to you; never invent one. If you cannot tell which, use null.
+   chosen from the vitals and lineage given (the model a vital is read from, or one upstream of it). When a
+   data_origin item names the FIRST MODEL READING the data that differs, that model is the root: not the source
+   table, and not a model further down where the effect shows. Use only node ids shown to you; never invent one.
+   If you cannot tell which, use null.
 5. Finish with one sentence of cause and the evidence ids that prove it. Cite only ids that exist (E1, E2, ...);
    never cite memory ids. If the evidence is not enough, use fault_class UNKNOWN rather than guessing.
 

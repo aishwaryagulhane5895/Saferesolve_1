@@ -4,7 +4,15 @@
 gathers one row per run from the files the run wrote. `scripts/run_eval_A.ps1` runs condition A (full system, cold
 memory) for every seed in Docker.
 
-Only condition A is defined so far. Each later condition (B, C, D1, D2) is one more entry in `CONDITIONS`.
+| Condition | Change against A | Script | Keys |
+| --- | --- | --- | --- |
+| A | none: full system, investigation on, cold memory | `scripts/run_eval_A.ps1` | SR_READ, SR_SANDBOX |
+| B | investigation off: the Repair agent plans straight from the validated diagnosis | `scripts/run_eval_B.ps1` | SR_READ |
+| D1 | both models at temperature 0.0 (greedy) | `scripts/run_eval_D1.ps1` | SR_READ, SR_SANDBOX |
+| D2 | both models at temperature 0.7 | `scripts/run_eval_D2.ps1` | SR_READ, SR_SANDBOX |
+
+Condition C (warm memory) is still to add: one more entry in `CONDITIONS`, one launcher, and a copy of the teaching
+memory into each seed folder.
 
 ## Before the first run
 
@@ -15,22 +23,69 @@ Only condition A is defined so far. Each later condition (B, C, D1, D2) is one m
 
 ## Run
 
+Run every command from `E:\Aishwarya work\Saferesolve_1` in PowerShell, with Docker and Ollama running.
+
+### Pilot (dev split, one seed)
+
+Catches crashes before the long runs. Dev runs go to `eval\dev\`, held-out runs to `eval\heldout\`, so the two never
+mix and the held-out run always starts with an empty memory. Delete a dev folder only to repeat the pilot from scratch.
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_A.ps1 -Split dev -Seeds 42
 ```
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_A.ps1
+Remove-Item -Recurse -Force eval\dev\A
 ```
 
-The first command is the pilot (dev split, one seed). The second runs the held-out split with seeds 42, 43 and 44.
-`-Incidents SFBENCH_05,SFBENCH_07` runs a chosen subset. Rerunning resumes: incidents already in a seed's
-`runs.jsonl` are skipped.
+### Held-out runs, seeds 42, 43 and 44
+
+Condition A, full system:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_A.ps1 -Seeds 42,43,44
+```
+
+Condition B, no investigation (only the SR_READ key):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_B.ps1 -Seeds 42,43,44
+```
+
+Condition D1, both models at temperature 0.0:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_D1.ps1 -Seeds 42,43,44
+```
+
+Condition D2, both models at temperature 0.7:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_D2.ps1 -Seeds 42,43,44
+```
+
+### Options
+
+| Option | Example | Effect |
+| --- | --- | --- |
+| `-Seeds` | `-Seeds 42` or `-Seeds 43,44` | the seeds to run, one after another (default `42,43,44`) |
+| `-Split` | `-Split dev` | the incident list: `heldout` (default) or `dev` |
+| `-Incidents` | `-Incidents SFBENCH_05,SFBENCH_07` | a chosen subset instead of a list |
+
+One seed at a time, for example across separate sittings:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_A.ps1 -Seeds 43
+```
+
+Each condition takes about 1.2 hours for 3 seeds (about 3 minutes per run). Rerunning the same command resumes:
+incidents already in a seed's `runs.jsonl` are skipped. The script prints the seeds it will run; a seed that is not
+a number is refused.
 
 ## What it writes
 
 ```
-eval/A/<seed>/
+eval/<split>/<condition>/<seed>/        <split> = dev or heldout (custom for -Incidents)
 ├── manifest.json   condition, seed, temperatures, models, budgets, investigation settings, git hash, incident list
 ├── runs.jsonl      one row per incident
 └── state/          this run's own checkpoints, incidents (cards, runbooks), logs and memory.db
@@ -72,7 +127,7 @@ The runner refuses to start a cold run on a folder that already has a `memory.db
 
 The runner sets these variables before SafeResolve loads, so `harness.yml` and `sr1.yml` stay unchanged:
 
-- `SR_STATE_DIR`: `eval/<condition>/<seed>/state`;
+- `SR_STATE_DIR`: `eval/<split>/<condition>/<seed>/state`;
 - `SR_LLM_SEED`: the seed;
 - `SR_LLM_TEMPERATURE`: the condition's temperature, for both models.
 
@@ -80,8 +135,12 @@ The runner sets these variables before SafeResolve loads, so `harness.yml` and `
 
 ## Scoring
 
-Scoring is a separate step, still to build: `evaluation/score_sr1.py` in the builder container. It joins
-`runs.jsonl` with `.ground_truth/benchmark/` and sets the outcome of each run.
+Scoring is a separate step: `evaluation/score_sr1.py`, run in the builder container. It joins every `runs.jsonl`
+with `.ground_truth/benchmark/labels.yml` and writes `eval/<split>/report/` (see [Scoring](scoring.md)):
 
-`tests/integration/test_run_eval.py` runs condition A offline on the local archives with scripted models. It checks
+```powershell
+docker compose --env-file compose.env run --rm builder python evaluation/score_sr1.py
+```
+
+`tests/integration/test_run_eval.py` runs conditions A, B, D1 and D2 offline on the local archives with scripted models. It checks
 the manifest, the rows, an unknown incident, and the resume.

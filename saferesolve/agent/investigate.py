@@ -204,6 +204,16 @@ def confirm_by_code(diagnosis: dict, incident: dict, index: dict, model_code: di
     changed = incident.get("code_changes") or []
     if not uid or uid not in changed:
         return None
+    name = uid.split(".")[-1]
+    if uid in (incident.get("macro_only_models") or []):         # changed only through a macro it uses
+        used = [(n, mc) for n, mc in (incident.get("macro_changes") or {}).items() if uid in (mc.get("users") or [])]
+        lines = [f"{n}: {d}" for n, mc in used for d in (mc.get("diff") or [])]
+        where = ", ".join(f"{mc.get('path')} (macro {n})" for n, mc in used) or uid
+        return Hypothesis(1, str(diagnosis.get("cause") or f"a macro used by {name} was changed")[:300], where,
+                          f"a macro {name} uses differs from the reviewed project (Detect's code check)",
+                          status="confirmed", method="code",
+                          reason="confirmed by code: a macro the diagnosed model uses changed; no data query needed",
+                          observed="\n".join(lines) or "(changed; lines unavailable)")
     m = (model_code or {}).get(uid) or {}
     lines = []
     try:
@@ -214,7 +224,6 @@ def confirm_by_code(diagnosis: dict, incident: dict, index: dict, model_code: di
         lines = model_diff(repo, m) if m else []
     except Exception:                                         # the change is known; the lines are a nicety
         lines = []
-    name = uid.split(".")[-1]
     return Hypothesis(1, str(diagnosis.get("cause") or f"the SQL of {name} was changed")[:300],
                       m.get("path") or uid, f"the SQL of {name} in this run differs from the reviewed project "
                       "(Detect's code check)", status="confirmed", method="code",

@@ -160,12 +160,28 @@ Lists the lessons written by approved runs, which the agents receive on similar 
 docker compose --env-file compose.env run --rm sr1 python -m saferesolve lessons
 ```
 
-### 5. Evaluation, condition A
+### 5. Evaluation, conditions A, B, D1 and D2
 
-Runs the full system with cold memory over the held-out incidents, once per seed (42, 43, 44), into `eval\A\<seed>\`. Fill `evaluation\heldout.txt` first. See [Evaluation runner](docs/evaluation_runner.md).
+Runs the full system with cold memory over the held-out incidents, once per seed (42, 43, 44), into `eval\heldout\A\<seed>\` (dev runs go to `eval\dev\`). Fill `evaluation\heldout.txt` first. See [Evaluation runner](docs/evaluation_runner.md).
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_A.ps1
+```
+
+Condition B is the same without the investigation step (only the SR_READ key is needed):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_B.ps1
+```
+
+Conditions D1 and D2 are the same as A with both models at temperature 0.0 and 0.7:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_D1.ps1
+```
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_eval_D2.ps1
 ```
 
 ## Outputs
@@ -286,7 +302,9 @@ and a temporary state folder. See [Testing](docs/testing.md) for what each test 
 | [Fault injection](docs/fault_injection.md) | fault classes, how faults are planted, demo incidents |
 | [Guardrails](docs/guardrails.md) | every implemented guardrail, where it is enforced, what happens when it trips |
 | [Design decisions](docs/design_decisions.md) | how the architecture was reached: each decision, the options and why |
-| [Evaluation runner](docs/evaluation_runner.md) | running condition A per seed, the row each run produces |
+| [Evaluation plan](docs/evaluation_plan.md) | the four evaluation techniques, conditions A–D, order of work, fairness rules |
+| [Scoring](docs/scoring.md) | how runs are scored against the ground truth, outcomes and metrics |
+| [Evaluation runner](docs/evaluation_runner.md) | running conditions A, B, D1 and D2 per seed, the row each run produces |
 | [Testing](docs/testing.md) | unit, smoke (one per component) and integration suites, and how to run them |
 | [Literature review](docs/literature_review.md) | the research supporting each phase, with the top 5 papers |
 | [Pipeline files](docs/pipeline_files.md) | which files each step uses |

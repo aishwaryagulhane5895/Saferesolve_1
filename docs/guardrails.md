@@ -136,7 +136,8 @@ happens when it trips. Overview: section 3.14 of [SafeResolve_architecture.md](S
   action; not the same change as an attempt that already failed.
 - **Each step:** the action is in the catalogue, enabled and allowed for the fault class; parameters are known,
   required ones present and well-typed; no SQL or shell text (`; ' " -- /*`, `drop`, `delete`, `update`, …); never
-  names production (`SR_PROD`); a renamed column exists in the parents; a reverted model really changed; the post-check
+  names production (`SR_PROD`); a renamed column exists in the parents; a reverted model really changed, in its own SQL (a model changed only through a macro it uses cannot be fixed by
+  `revert_model_sql`: a person restores the macro); the post-check
   is the catalogue's own.
 - **Action modules:** T4 actions are for a person only (never a step); at most one T3 data change per plan; each
   module's precheck runs read-only on the incident snapshot (e.g. `dedupe_batch` counts the duplicates and blocks if

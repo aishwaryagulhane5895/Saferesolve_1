@@ -85,6 +85,29 @@ class CoreServices:
         except Exception:
             return None
 
+    def _all_code_changes(self, ins) -> tuple:
+        """(changed models or None, changed macros, models changed only through a macro). A model that uses a
+        changed project macro counts as changed code; the macro check covers what the model check cannot see."""
+        if getattr(ins, "_code_changes_all", None) is not None:
+            return ins._code_changes_all
+        models = self._code_changes(ins.model_code)
+        macros = {}
+        if getattr(ins, "macro_code", None):
+            try:
+                from saferesolve.config import ROOT, load_yaml
+                from saferesolve.sandbox.dbt import changed_macros
+                d = (load_yaml("sandbox.yml") or {}).get("dbt") or {}
+                macros = changed_macros(ROOT / d.get("project_dir", "host/olist_dbt"), ins.macro_code)
+            except Exception:
+                macros = {}
+        users = sorted({u for mc in macros.values() for u in mc["users"]})
+        if models is None and not macros:
+            out = (None, {}, [])
+        else:
+            out = (sorted(set(models or []) | set(users)), macros, [u for u in users if u not in (models or [])])
+        ins._code_changes_all = out
+        return out
+
     def _add_code_change(self, ins) -> None:
         """Add a `code_change` evidence item for each changed model that feeds the incident (the root node or the
         model of a flagged vital): its path to that node and its changed lines. The item is small (no full SQL) and
@@ -93,7 +116,7 @@ class CoreServices:
         inc, idx = ins.incident, ins.node_index or {}
         if inc is None or ins.evidence is None or not idx:
             return
-        changed = self._code_changes(ins.model_code)
+        changed, macros, macro_only = self._all_code_changes(ins)
         ins.upstream_changes = None if changed is None else []    # None = unknown; [] = none feeds the incident
         changed = changed or []
         targets = [inc.root.root_node] if inc.root and inc.root.root_node else []
@@ -125,6 +148,17 @@ class CoreServices:
             if not path:
                 continue                                        # changed, but does not feed this incident
             ins.upstream_changes.append(uid)
+            if uid in macro_only:                               # the model's own SQL is unchanged: show the macro
+                for mc in (mc for mc in macros.values() if uid in mc["users"]):
+                    lines = [f"{mc['name']}, {'reviewed' if d.startswith('-') else 'this run'}: {d[2:]}"
+                             for d in mc["diff"]]
+                    text = (f"MACRO CHANGED: {mc['name']} in {mc['path']}: its SQL differs from the reviewed project "
+                            f"(checked by code). {name(uid)} ({uid}) uses it; {name(uid)}'s own SQL is unchanged.\n"
+                            f"path to the incident: {' -> '.join(path)}\n"
+                            f"changed lines of macro {mc['name']}:\n" + ("\n".join(lines) or "(not shown)") + "\n"
+                            f"The fix is to restore the reviewed macro; revert_model_sql on {name(uid)} cannot.")
+                    items.append(("code_change", f"code check: manifest:macro {mc['name']} vs reviewed project", text))
+                continue
             diff = model_diff(repo, (ins.model_code or {}).get(uid) or {})
             # Every changed line names its model; otherwise the agent may blame a sibling model with the same line.
             m = name(uid)
@@ -194,13 +228,17 @@ class CoreServices:
             self._add_code_change(ins)
             root = inc.root if inc else None
             limits = {"repair": self.repair_tokens} if getattr(self, "repair_tokens", 0) else {}
+            changed, macros, macro_only = self._all_code_changes(ins)
             self._ctx[key] = {"inspection": ins, "usage": Usage(limits=limits), "incident": {
                 "incident_id": key, "incident_kind": inc.kind if inc else "", "signature_id": inc.signature_id if inc else "",
                 "root_type": root.root_type if root else None, "root_node": root.root_node if root else None,
                 "test_kind": root.test_kind if root else None, "symptoms": list(inc.symptoms) if inc else [],
                 "flagged_vitals": [c.get("metric") for c in (h.checks if h else []) if c.get("status") == "ANOMALY"],
                 "vital_checks": list(h.checks) if h else [],
-                "code_changes": self._code_changes(ins.model_code),
+                "code_changes": changed,
+                "macro_changes": {mc["name"]: {"path": mc["path"], "users": mc["users"], "diff": mc["diff"]}
+                                  for mc in macros.values()},
+                "macro_only_models": macro_only,
                 "code_changes_upstream": getattr(ins, "upstream_changes", None),
                 "incident_obj": inc}}
         return self._ctx[key]
@@ -255,6 +293,7 @@ class CoreServices:
         return {"model_sql": {u: m.get("raw_code", "") for u, m in (c["inspection"].model_code or {}).items()},
                 "parent_columns": lambda uid: parent_columns(ctx, uid),
                 "code_changed": c["incident"].get("code_changes"),
+                "macro_only": c["incident"].get("macro_only_models") or [],
                 "failed_plans": self._failed_plans(s)}
 
     # ---- Diagnose ------------------------------------------------------------------------------------------

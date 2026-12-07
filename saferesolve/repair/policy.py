@@ -128,6 +128,15 @@ def check(plan: Optional[RepairPlan], fault_class: str, catalogue: dict, cfg: Po
                            "version, so reverting changes nothing"
                            + (f" (models with changed code: {', '.join(changed[:5])})" if changed else
                               " (no model's code differs from the reviewed project)"))
+        # A model changed only through a macro it uses: reverting the model file changes nothing. A person restores
+        # the macro, so the plan is blocked and the card escalates with the macro's diff.
+        macro_only = (context or {}).get("macro_only") or []
+        target = str(step.params.get("model") or "")
+        if step.action == "revert_model_sql" and target and (
+                target in macro_only or target.split(".")[-1] in {m.split(".")[-1] for m in macro_only}):
+            reasons.append(f"step {i}: revert_model_sql: {target.split('.')[-1]}'s own SQL matches the reviewed "
+                           "version; its change comes from a macro it uses, which revert_model_sql cannot restore "
+                           "(a person restores the macro)")
         expected = (a.get("post_check") or {}).get("check")
         if step.post_check is None or step.post_check.check != expected:
             reasons.append(f"step {i}: post-check must be the catalogue's {expected!r}")

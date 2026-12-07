@@ -21,7 +21,7 @@ def test_condition_a_writes_one_row_per_incident_and_resumes(tmp_path, offline, 
     args = ["--condition", "A", "--seed", "43", "--incidents", "SFBENCH_53,SFBENCH_58,SFBENCH_99",
             "--host", "local", "--root", str(ARCHIVES), "--out", str(tmp_path / "eval")]
     assert load_runner().main(args) == 0
-    run_dir = tmp_path / "eval" / "A" / "43"
+    run_dir = tmp_path / "eval" / "custom" / "A" / "43"
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["seed"] == 43 and manifest["settings"]["seed"] == 43 and manifest["investigation"] is True
     assert manifest["settings"]["temperature"] == [0.2, 0.2]
@@ -37,3 +37,42 @@ def test_condition_a_writes_one_row_per_incident_and_resumes(tmp_path, offline, 
     assert load_runner().main(args) == 0                                     # rerun: resumes, adds nothing
     assert len((run_dir / "runs.jsonl").read_text().splitlines()) == 3
     assert "already in runs.jsonl, skipped" in capsys.readouterr().out
+
+
+def test_condition_b_runs_without_the_investigation(tmp_path, offline, monkeypatch):
+    for key in ("SR_STATE_DIR", "SR_LLM_SEED", "SR_LLM_TEMPERATURE"):
+        monkeypatch.setenv(key, "")
+    offline([DIAGNOSIS], [LOOK, PLAN, STEPS, STEPS])
+    repair_budget(monkeypatch, 50000)
+    args = ["--condition", "B", "--seed", "42", "--incidents", "SFBENCH_53", "--host", "local",
+            "--root", str(ARCHIVES), "--out", str(tmp_path / "eval")]
+    assert load_runner().main(args) == 0
+    run_dir = tmp_path / "eval" / "custom" / "B" / "42"
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["investigation"] is False and manifest["investigation_cfg"]["enabled"] is False
+    row = json.loads((run_dir / "runs.jsonl").read_text().splitlines()[0])
+    assert row["condition"] == "B" and row["investigation"] is False
+    assert row["inv_ran"] is False and row["status"] == "awaiting_human"     # plans straight from the diagnosis
+    assert not (run_dir / "state" / "incidents" / row["inc_id"] / "investigation.json").exists()
+
+
+import pytest
+
+
+@pytest.mark.parametrize("condition, temperature", [("D1", 0.0), ("D2", 0.7)])
+def test_conditions_d1_and_d2_set_the_temperature_of_both_models(tmp_path, offline, monkeypatch, condition,
+                                                                 temperature):
+    for key in ("SR_STATE_DIR", "SR_LLM_SEED", "SR_LLM_TEMPERATURE"):
+        monkeypatch.setenv(key, "")
+    main_m, rep_m = offline([DIAGNOSIS], [LOOK, PLAN, STEPS, STEPS])
+    repair_budget(monkeypatch, 50000)
+    args = ["--condition", condition, "--seed", "44", "--incidents", "SFBENCH_53", "--host", "local",
+            "--root", str(ARCHIVES), "--out", str(tmp_path / "eval")]
+    assert load_runner().main(args) == 0
+    run_dir = tmp_path / "eval" / "custom" / condition / "44"
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["settings"]["temperature"] == [temperature, temperature]       # main and repair model
+    assert manifest["investigation"] is True and manifest["settings"]["seed"] == 44
+    row = json.loads((run_dir / "runs.jsonl").read_text().splitlines()[0])
+    assert row["condition"] == condition and row["temperature"] == temperature
+    assert row["status"] == "awaiting_human"

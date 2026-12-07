@@ -46,6 +46,7 @@ class Inspection:
     # The SQL of every model in the run (unique_id -> {path, raw_code}), filled only when an incident is opened.
     # A CODE fault exists only here, in the archived manifest.
     model_code: dict = field(default_factory=dict)
+    macro_code: dict = field(default_factory=dict)          # project macros: unique_id -> {name, path, sql, users}
     # What each node is, its table and its parents (for the agents' schema tools).
     node_index: dict = field(default_factory=dict)
     manifest_meta: dict = field(default_factory=dict)        # generated_at, dbt_version (context provenance)
@@ -69,6 +70,36 @@ def model_code(manifest: Optional[dict]) -> dict:
                   "raw_code": n.get("raw_code") or n.get("raw_sql") or "",
                   "compiled_code": n.get("compiled_code") or n.get("compiled_sql") or ""}
             for uid, n in nodes.items() if n.get("resource_type") == "model" and n.get("original_file_path")}
+
+
+def macro_code(manifest: Optional[dict]) -> dict:
+    """unique_id -> {name, path, sql, users} of every macro of this project (not dbt's or a package's) in an archived
+    manifest. users: the models that call it, directly or through another project macro."""
+    m = manifest or {}
+    nodes = m.get("nodes") or {}
+    project = (m.get("metadata") or {}).get("project_name") or next(
+        (n.get("package_name") for n in nodes.values() if n.get("resource_type") == "model"), "")
+    macros = {uid: mc for uid, mc in (m.get("macros") or {}).items()
+              if mc.get("package_name") == project and mc.get("original_file_path")}
+    calls = {uid: [d for d in ((mc.get("depends_on") or {}).get("macros") or []) if d in macros]
+             for uid, mc in macros.items()}
+
+    def reach(start):                                  # the project macros a model or macro uses, transitively
+        seen, todo = set(), list(start)
+        while todo:
+            u = todo.pop()
+            if u in macros and u not in seen:
+                seen.add(u)
+                todo += calls.get(u, [])
+        return seen
+    users = {uid: [] for uid in macros}
+    for uid, n in nodes.items():
+        if n.get("resource_type") == "model":
+            for mu in reach([d for d in ((n.get("depends_on") or {}).get("macros") or [])]):
+                users[mu].append(uid)
+    return {uid: {"name": mc.get("name") or uid.split(".")[-1], "path": mc["original_file_path"].replace("\\", "/"),
+                  "sql": mc.get("macro_sql") or "", "users": sorted(users[uid])}
+            for uid, mc in macros.items()}
 
 
 def node_index(manifest: Optional[dict]) -> dict:
@@ -132,6 +163,7 @@ def inspect_run(source: RunSource, name: str, with_root: bool = False, with_heal
                         from saferesolve.detect.vitals import vital_sources
                         manifest = a.manifest()
                         ins.model_code = model_code(manifest)
+                        ins.macro_code = macro_code(manifest)
                         ins.node_index = node_index(manifest)
                         settings = vitals or VitalsSettings.load()
                         flagged = [c.get("metric") for c in ins.health.checks if c.get("status") == "ANOMALY"]

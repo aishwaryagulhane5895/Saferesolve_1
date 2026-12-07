@@ -104,7 +104,7 @@ class IncidentProvider:
 class EvidenceProvider:
     """The Detect evidence bundle as citable items (E ids keep their meaning)."""
     name, section, agents = "evidence", "evidence", ("diagnosis",)
-    ORDER = {"root": 1.0, "load_error": 1.0, "code_change": 0.97, "vital": 0.95, "profile": 0.92, "rows": 0.9, "model_sql": 0.85,
+    ORDER = {"root": 1.0, "load_error": 1.0, "code_change": 0.97, "data_origin": 0.96, "vital": 0.95, "profile": 0.92, "rows": 0.9, "model_sql": 0.85,
              "failing_node": 0.6,
              "lineage": 0.5, "log_line": 0.45, "run": 0.4}
 

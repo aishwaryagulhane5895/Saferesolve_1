@@ -1,5 +1,6 @@
 """Data profile for a silent error: read-only facts from the incident's frozen snapshot that locate where wrong values
-start along the lineage of the vital's model. Added to the evidence (citable) after Detect.
+start along the lineage of the vital's model. Added to the evidence (citable) after Detect, with two
+code-built facts from root_facts(): the full upstream path, and the first model that reads data that differs.
 
 For the model each flagged vital is read from and its nearest ancestors (at most `max_tables`, nearest first):
 
@@ -36,6 +37,62 @@ def _ancestors(index: dict, start: str, limit: int = 60) -> list:
     return out
 
 
+def _path(index: dict, start: str, target: str) -> list:
+    """[target, ..., start]: the chain of nodes from an upstream target down to start, or [] if none."""
+    prev, todo = {start: None}, [start]
+    while todo and target not in prev:
+        u = todo.pop(0)
+        for p in (index.get(u) or {}).get("parents") or []:
+            if p not in prev:
+                prev[p] = u
+                todo.append(p)
+    if target not in prev:
+        return []
+    out, n = [], target
+    while n is not None:
+        out.append(n)
+        n = prev[n]
+    return out
+
+
+def root_facts(index: dict, starts: list, differing: dict) -> list:
+    """Code-built lineage facts for a silent error: [(kind, source, content)].
+
+    - the full upstream path of each flagged vital's model, nearest first (the lineage item shows parents only);
+    - for each table whose batch-day values differ from earlier days (`differing`: unique_id -> detail lines),
+      the first model that reads it and its path down to the flagged vital. For a data anomaly that first reader is
+      where the wrong values enter the project, so it is the root to name."""
+    def name(u):
+        return (index.get(u) or {}).get("name") or u.split(".")[-1]
+
+    out = []
+    for s in starts:
+        up = _ancestors(index, s)
+        if len(up) > 1:
+            out.append(("lineage", f"manifest:{s} (upstream path)",
+                        f"every node upstream of {name(s)}, nearest first: " + ", ".join(name(u) for u in up[1:])))
+    for uid, detail in differing.items():
+        n = index.get(uid) or {}
+        if uid.startswith("model."):
+            first = [uid]
+        else:
+            first = sorted(u for u, m in index.items() if u.startswith("model.") and uid in (m.get("parents") or []))
+        for s in starts:
+            paths = [p for p in (_path(index, s, f) for f in first) if p]
+            if not paths:
+                continue
+            path = min(paths, key=len)                     # [first reader, ..., the vital's model]
+            label = f"{(n.get('schema') or '').lower()}.{(n.get('table') or name(uid)).lower()}"
+            lead = [] if uid.startswith("model.") else [label]
+            out.append(("data_origin", f"manifest:{uid} (code: where the differing data enters)",
+                        f"DATA THAT DIFFERS from earlier days: {label} ({uid})\n" + "\n".join(detail) + "\n"
+                        f"FIRST MODEL READING IT: {name(path[0])} ({path[0]})\n"
+                        f"PATH TO THE FLAGGED VITAL: " + " -> ".join(lead + [name(u) for u in path]) + "\n"
+                        "For a data anomaly, the root is the first model that reads the differing data."))
+            break
+    return out
+
+
 def _ratio(x, base) -> str:
     if x is None or not base:
         return ""
@@ -69,7 +126,7 @@ def profile(query: Callable, index: dict, starts: list, snapshot: str, batch_dat
     models = [u for u in upstream if u.startswith("model.") and u not in views][:max_models]
     sources = [u for u in upstream if u.startswith("source.")][:max_sources]
     batch = batch_date[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", batch_date or "") else ""
-    out = []
+    out, differing = [], {}
     if views:
         out.append(("profile", f"{snapshot} (read-only profile)",
                     "views on the path, not profiled (a snapshot view may read another database): "
@@ -121,4 +178,7 @@ def profile(query: Callable, index: dict, starts: list, snapshot: str, batch_dat
         except Exception as e:                                  # reported, never guessed
             lines.append(f"profile query failed: {type(e).__name__}")
         out.append(("profile", src, "\n".join(lines)))
-    return out
+        bad = [ln.strip() for ln in lines if "← differs" in ln]
+        if bad:
+            differing[uid] = bad
+    return out + root_facts(index, starts, differing)

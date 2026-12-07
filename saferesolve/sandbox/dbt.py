@@ -37,6 +37,33 @@ def changed_models(repo_project: Path, model_code: dict) -> Optional[list]:
     return sorted(out)
 
 
+def _macro_block(text: str, name: str) -> str:
+    """The {% macro name(...) %} ... {% endmacro %} block of one macro in a macros file, or ""."""
+    import re
+    m = re.search(r"\{%-?\s*macro\s+" + re.escape(name) + r"\s*\(.*?\{%-?\s*endmacro\s*-?%\}", text or "", re.S)
+    return m.group(0) if m else ""
+
+
+def changed_macros(repo_project: Path, macro_code: dict) -> dict:
+    """Project macros whose SQL in the incident's run differs from the reviewed project (whitespace ignored):
+    unique_id -> {name, path, users, diff}. {} when nothing differs or nothing is known."""
+    out = {}
+    for uid, mc in (macro_code or {}).items():
+        f = Path(repo_project) / (mc.get("path") or "")
+        reviewed = _macro_block(f.read_text(encoding="utf-8"), mc.get("name", "")) if f.is_file() else ""
+        if _norm_sql(reviewed) != _norm_sql(mc.get("sql", "")):
+            out[uid] = {"name": mc.get("name"), "path": mc.get("path"), "users": list(mc.get("users") or []),
+                        "diff": _diff_lines(reviewed, mc.get("sql", ""))}
+    return out
+
+
+def _diff_lines(old_text: str, new_text: str, cap: int = 20) -> list:
+    import difflib
+    old = [" ".join(x.split()) for x in (old_text or "").splitlines() if x.strip()]
+    new = [" ".join(x.split()) for x in (new_text or "").splitlines() if x.strip()]
+    return [f"{d[0]} {d[1:].strip()}" for d in difflib.ndiff(old, new) if d[:1] in "-+"][:cap]
+
+
 def model_diff(repo_project: Path, m: dict, cap: int = 20) -> list:
     """Changed lines of one model, reviewed project -> this run ('- ' reviewed, '+ ' this run; whitespace-only
     changes ignored), at most `cap` lines. [] when the reviewed file is missing or nothing differs."""

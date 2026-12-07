@@ -1,6 +1,8 @@
 """Run one ablation condition with one seed over a list of benchmark incidents and gather one row per run.
 
     python evaluation/run_eval.py --condition A --seed 42                       # held-out list, Snowflake
+    python evaluation/run_eval.py --condition B --seed 42                       # no investigation
+    python evaluation/run_eval.py --condition D1 --seed 42                      # both models at temperature 0.0
     python evaluation/run_eval.py --condition A --seed 42 --split dev           # the pilot
     python evaluation/run_eval.py --condition A --seed 42 --incidents SFBENCH_05,SFBENCH_07
     python evaluation/run_eval.py --condition A --seed 42 --host local --root data/sf_bench/archive   # offline check
@@ -8,9 +10,12 @@
 Each condition and seed gets its own folder, so no run can see or resume another (the incident id comes from the
 archive name, so the same incident has the same id in every condition):
 
-    eval/<condition>/<seed>/state/        checkpoints, incidents, logs, memory.db (empty at the start: cold memory)
-    eval/<condition>/<seed>/manifest.json the settings of this run (condition, seed, temperature, models, git hash)
-    eval/<condition>/<seed>/runs.jsonl    one row per incident, gathered from the files the run wrote
+    eval/<split>/<condition>/<seed>/state/        checkpoints, incidents, logs, memory.db (empty at the start)
+    eval/<split>/<condition>/<seed>/manifest.json the settings of this run (condition, seed, temperature, models, git)
+    eval/<split>/<condition>/<seed>/runs.jsonl    one row per incident, gathered from the files the run wrote
+
+<split> is dev or heldout (the incident list used), or custom for --incidents, so dev and held-out results never
+mix.
 
 Rerunning the same command resumes: incidents already in runs.jsonl are skipped. An error outside the graph
 (Ollama or Snowflake unreachable) is retried once, resuming from the last checkpoint; model failures are results and
@@ -26,9 +31,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Each condition changes one thing against A (plan section 2.1). Only A is enabled for now.
+# Each condition changes one thing against A (plan section 2.1).
 CONDITIONS = {
     "A": {"label": "full system, cold memory", "temperature": 0.2, "investigation": True, "memory": "cold"},
+    "B": {"label": "no investigation, cold memory", "temperature": 0.2, "investigation": False, "memory": "cold"},
+    "D1": {"label": "temperature 0.0, cold memory", "temperature": 0.0, "investigation": True, "memory": "cold"},
+    "D2": {"label": "temperature 0.7, cold memory", "temperature": 0.7, "investigation": True, "memory": "cold"},
 }
 SPLITS = {"heldout": ROOT / "evaluation" / "heldout.txt", "dev": ROOT / "evaluation" / "dev.txt"}
 
@@ -121,7 +129,8 @@ def main(argv=None) -> int:
     cond = CONDITIONS[a.condition]
     names = [n.strip() for n in a.incidents.split(",") if n.strip()] or read_list(SPLITS[a.split])
 
-    run_dir = Path(a.out) / a.condition / str(a.seed)
+    split_dir = "custom" if a.incidents else a.split
+    run_dir = Path(a.out) / split_dir / a.condition / str(a.seed)
     state = run_dir / "state"
     # Before any saferesolve import: STATE_DIR, the seed and the temperature are read when the modules load.
     os.environ["SR_STATE_DIR"] = str(state)

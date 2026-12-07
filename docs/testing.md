@@ -5,7 +5,7 @@ where the ground truth is masked. Only the live checks need Ollama or Snowflake.
 
 | Suite | Folder | What it checks | Needs | Time |
 | --- | --- | --- | --- | --- |
-| Unit | `tests/*.py`, `tests/actions/` | single functions and rules: guardrails, investigation, policy gate rules, memory, decisions, ground truth hidden | nothing | ~3 s |
+| Unit | `tests/*.py`, `tests/actions/` | single functions and rules: guardrails, investigation, policy gate rules, memory, decisions, root resolution, the scorer (made-up labels), ground truth hidden | nothing | ~3 s |
 | Smoke | `tests/smoke/` | one quick check per component, on the real Detect output of the local SFBENCH_53 archive | the local archives | ~7 s |
 | Integration | `tests/integration/` | the whole LangGraph run, offline, plus the escalation paths and every local archive | the local archives | ~35 s |
 | Live | `tests/integration/test_live.py` | Ollama serves both models, one real model call, Snowflake lists runs (read-only) | Ollama, SR_READ key | ~30 s |
@@ -66,7 +66,7 @@ Each file matches a section of the [architecture document](SafeResolve_architect
 | --- | --- |
 | `test_pipeline_offline.py` | SFBENCH_53 runs through the real graph to `awaiting_human` with a PROPOSED plan (revert_model_sql, run_tests); the CODE fault is confirmed by the diff, with no clone; approving writes a lesson and a later reject revokes it; a wrong root node is stopped by the validator; a small repair token budget escalates and writes `budget.json`; a passing run (SFBENCH_58) opens no incident |
 | `test_detect_archives.py` | every local archive verifies; FAIL runs are incidents with evidence, PASS runs are not |
-| `test_run_eval.py` | the evaluation runner, condition A offline: manifest, one row per incident (proposed CODE plan, passing run, unknown incident), and a rerun resumes |
+| `test_run_eval.py` | the evaluation runner offline. Condition A: manifest, one row per incident (proposed CODE plan, passing run, unknown incident), and a rerun resumes. Condition B: no investigation runs and the plan is still proposed. D1 and D2: both models get the condition's temperature |
 | `test_live.py` | marked `live`: Ollama serves both models, one real call returns JSON, Snowflake lists sealed runs |
 
 ## How the offline runs are isolated
