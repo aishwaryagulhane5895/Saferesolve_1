@@ -321,12 +321,15 @@ class CoreServices:
         c = self._c(s)
         idx = c["inspection"].node_index or {}
         d = c["diagnosis"]
+        model_error = d.invalid_reason if str(d.invalid_reason or "").startswith("model failed") else None
         if idx and d.root_node and d.root_node not in idx:        # a short name ("fct_orders") becomes its unique_id
             from saferesolve.agent.schema import resolve
             d.root_node = resolve(idx, d.root_node) or d.root_node
         d = validate_diagnosis(d, c["inspection"].evidence, self.min_agreement,
                                c["incident"].get("code_changes"), set(idx) or None,
                                c["incident"].get("code_changes_upstream"))
+        if model_error:                                           # keep the real cause: the model call itself failed
+            d.invalid_reason = f"{model_error}; {d.invalid_reason}" if d.invalid_reason else model_error
         self.store.save(s["incident_id"], "diagnosis.json", d.to_dict())
         upd = {"diagnosis": d.to_dict()}
         if not d.valid:

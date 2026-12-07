@@ -100,6 +100,7 @@ class Usage:
     over (add) and before any further call (check)."""
     calls: list = field(default_factory=list)
     limits: dict = field(default_factory=dict)
+    failures: list = field(default_factory=list)    # calls that never reached the model (Ollama down, out of memory)
 
     def add(self, agent, reply: ModelReply, estimated_prompt: int):
         self.calls.append({"agent": agent, "input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens,
@@ -122,8 +123,11 @@ class Usage:
     def totals(self) -> dict:
         def s(k):
             return sum(c[k] or 0 for c in self.calls)
-        return {"calls": len(self.calls), "input_tokens": s("input_tokens"), "output_tokens": s("output_tokens"),
-                "seconds": round(sum(c["seconds"] for c in self.calls), 3)}
+        out = {"calls": len(self.calls), "input_tokens": s("input_tokens"), "output_tokens": s("output_tokens"),
+               "seconds": round(sum(c["seconds"] for c in self.calls), 3)}
+        if self.failures:
+            out["failures"] = list(self.failures)
+        return out
 
 
 def estimate_tokens(text: str) -> int:
@@ -191,6 +195,9 @@ def run_call(model: ChatModel, messages: list, settings: ModelSettings, usage: U
                     continue
                 if _looped(e):
                     raise ModelLooped(f"model call failed twice: the model kept repeating itself ({e})") from None
+                # Recorded, so an evaluation can tell an unavailable model (infrastructure) from a wrong answer.
+                usage.failures.append({"agent": agent, "model": settings.model,
+                                       "error": f"{type(e).__name__}: {str(e)[:300]}"})
                 raise ModelUnavailable(f"model call failed: {type(e).__name__}: {e}") from None
         usage.add(agent, reply, est)                                          # 6 bill
         logging.getLogger("saferesolve.run").info(

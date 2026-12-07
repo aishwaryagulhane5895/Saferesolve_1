@@ -106,8 +106,10 @@ subset.
 - **Frozen code:** I commit the code and configs before the held-out runs. Every row records the git hash, and an
   uncommitted tree is marked `+dirty`.
 - **Held-out runs once:** no tuning on held-out results. Only dev incidents may drive fixes.
-- **Errors:** an infrastructure error (Ollama or Snowflake unreachable) is retried once and resumes from the last
-  checkpoint. A model failure is a result and is never retried.
+- **Errors:** an infrastructure error (Ollama or Snowflake unreachable, or a model that cannot be loaded) is retried
+  once; a model that still cannot be reached stops the run with no row written, so it resumes once Ollama works
+  ([Evaluation runner](evaluation_runner.md#errors)). A wrong or unusable model answer is a result and is never
+  retried.
 
 
 ## 4. Order of work

@@ -123,8 +123,18 @@ The runner refuses to start a cold run on a folder that already has a `memory.db
 
 - **Infrastructure error** (Ollama or Snowflake unreachable): an exception outside the graph. The incident is
   retried once and resumes from its last checkpoint. If the retry also fails, the row keeps the `error`.
-- **Model failure**: a bad answer, a timeout inside a call, or a budget stop. It is caught inside the graph and
-  escalates the incident. It counts as a result and is never retried.
+- **Model unavailable** (Ollama down, the model cannot be loaded, for example GPU out of memory, or a call that got
+  no answer before its timeout): also an infrastructure error, never a result.
+  - Before the first incident, the runner calls each model once with the run's own settings (same context size, so
+    the same GPU memory). If one fails, nothing runs and the runner exits with code 2. `--no-preflight` skips this;
+    it is skipped for `--host local`.
+  - During a run, the model code records every call that never reached the model in `usage.json` (`failures`). The
+    runner then resets that incident (its checkpoint and files) and runs it again from the start, once. If it fails
+    again, the runner stops with code 2 and writes no row, so rerunning the same command resumes at that incident.
+  - `eval.ps1` and the `run_eval_*.ps1` launchers stop at code 2 instead of running the remaining seeds.
+  - The diagnosis keeps the real reason (`model failed: …`) in front of the validator's reasons.
+- **Model failure**: a wrong or unusable answer, or a budget stop. It is caught inside the graph and escalates the
+  incident. It counts as a result and is never retried.
 
 ## Overrides
 

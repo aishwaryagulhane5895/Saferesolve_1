@@ -82,6 +82,9 @@ happens when it trips. Overview: section 3.14 of [SafeResolve_architecture.md](S
 - **Constrained output.** Answers that feed decisions use a JSON schema (e.g. the Repair agent may only name enabled
   menu actions; the investigation must give `where`, `why` and a rule).
 - **Timeouts.** 120 s per call (`config/harness.yml`). Any model failure escalates the incident.
+- **Unreachable model recorded.** A call that never reached the model (Ollama down, out of GPU memory, timeout) is
+  recorded in `usage.json` (`failures`), and the diagnosis keeps `model failed: …` as its reason, so an evaluation
+  treats it as an infrastructure error, not as a wrong answer.
 
 ## 6. Tools
 

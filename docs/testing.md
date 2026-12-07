@@ -7,7 +7,7 @@ where the ground truth is masked. Only the live checks need Ollama or Snowflake.
 | --- | --- | --- | --- | --- |
 | Unit | `tests/*.py`, `tests/actions/` | single functions and rules: guardrails, investigation, policy gate rules, memory, decisions, root resolution, the scorer (made-up labels), ground truth hidden | nothing | ~3 s |
 | Smoke | `tests/smoke/` | one quick check per component, on the real Detect output of the local SFBENCH_53 archive | the local archives | ~7 s |
-| Integration | `tests/integration/` | the whole LangGraph run, offline, plus the escalation paths and every local archive | the local archives | ~35 s |
+| Integration | `tests/integration/` | the whole LangGraph run, offline, plus the escalation paths, every local archive, and an unreachable model stopping an evaluation run | the local archives | ~35 s |
 | Live | `tests/integration/test_live.py` | Ollama serves both models, one real model call, Snowflake lists runs (read-only) | Ollama, SR_READ key | ~30 s |
 
 The local archives are the sealed run copies in `data/sf_bench/archive` (SFBENCH_53 to 59). If they are missing,

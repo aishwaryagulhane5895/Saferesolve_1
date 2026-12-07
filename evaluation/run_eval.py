@@ -18,8 +18,15 @@ archive name, so the same incident has the same id in every condition):
 mix.
 
 Rerunning the same command resumes: incidents already in runs.jsonl are skipped. An error outside the graph
-(Ollama or Snowflake unreachable) is retried once, resuming from the last checkpoint; model failures are results and
-are never retried. This script never reads the ground truth: scoring is a separate step in the builder container.
+(Ollama or Snowflake unreachable) is retried once, resuming from the last checkpoint; wrong or unusable model answers
+are results and are never retried.
+
+A model that cannot be reached or loaded (Ollama down, GPU out of memory) is an infrastructure error, not a result:
+- before the first incident, each model is called once with the run's own settings (skipped with --no-preflight and
+  for --host local); if one fails, nothing runs;
+- during a run, a model call that never reached the model is recorded by the model code (usage "failures"); that
+  incident is reset and run again once, and if it fails again the runner stops without writing its row, so the same
+  command resumes once Ollama works. This script never reads the ground truth: scoring is a separate step in the builder container.
 """
 import argparse
 import json
@@ -116,6 +123,46 @@ def gather(folder: Path, out: dict) -> dict:
     }
 
 
+def preflight(harness: dict, cfg: dict) -> list:
+    """Call each model once with the run's own settings (same context size, so the same GPU memory). Returns the
+    errors; empty when every model answered."""
+    from dataclasses import replace
+    from saferesolve.agent.llm import LLMError, Usage, run_call
+    from saferesolve.agent.models import build_models
+    errors = []
+    for role, (model, settings) in build_models(harness, cfg).items():
+        try:
+            run_call(model, [{"role": "user", "content": 'Reply with {"ok": true} only.'}],
+                     replace(settings, num_predict=32), Usage(), f"preflight_{role}")
+        except LLMError as e:
+            errors.append(f"{role} model {settings.model}: {e}")
+    return errors
+
+
+def model_failures(folder: Path) -> list:
+    """Model calls of one run that never reached the model (recorded in usage.json by the model code)."""
+    return (load(folder, "usage.json") or {}).get("failures") or []
+
+
+def reset_incident(state: Path, inc: str) -> None:
+    """Forget one incident's run (its checkpoint thread and files) so it runs again from the start."""
+    import shutil
+    import sqlite3
+    db = state / "saferesolve.db"
+    if db.is_file():
+        con = sqlite3.connect(db)
+        try:
+            for table in ("checkpoints", "writes"):
+                try:
+                    con.execute(f"DELETE FROM {table} WHERE thread_id = ?", (inc,))
+                except sqlite3.OperationalError:          # table not created yet
+                    pass
+            con.commit()
+        finally:
+            con.close()
+    shutil.rmtree(state / "incidents" / inc, ignore_errors=True)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python evaluation/run_eval.py")
     ap.add_argument("--condition", required=True, choices=sorted(CONDITIONS))
@@ -125,6 +172,7 @@ def main(argv=None) -> int:
     ap.add_argument("--host", choices=("snowflake", "local"), default="snowflake")
     ap.add_argument("--root", default="", help="archive folder for --host local")
     ap.add_argument("--out", default=str(ROOT / "eval"))
+    ap.add_argument("--no-preflight", action="store_true", help="skip the model check before the first incident")
     a = ap.parse_args(argv)
     cond = CONDITIONS[a.condition]
     names = [n.strip() for n in a.incidents.split(",") if n.strip()] or read_list(SPLITS[a.split])
@@ -180,6 +228,14 @@ def main(argv=None) -> int:
     if cond["investigation"] and not manifest["sandbox_key"] and a.host == "snowflake":
         print("warning: investigation is on but no sandbox key is loaded: only CODE faults can be confirmed (by diff)")
 
+    if a.host == "snowflake" and not a.no_preflight:
+        problems = preflight(harness, cfg)
+        if problems:
+            print("error: a model could not be loaded, so no incident was run (fix Ollama, then rerun):")
+            for p in problems:
+                print(f"    {p}")
+            return 2
+
     root = Path(a.root) if a.root else None
     src = build_source(a.host, root) if a.host == "local" else build_source(a.host)
     try:
@@ -213,10 +269,22 @@ def main(argv=None) -> int:
                             state / "saferesolve.db"), trace=TraceWriter(state / "incidents" / inc), sr1_cfg=cfg)
                         out = run_incident(graph, inc, {"archive": archive})
                         rl.outcome(out)
-                    break
                 except Exception as e:                # outside the graph: Ollama or Snowflake not reachable
                     errors.append(f"{type(e).__name__}: {str(e)[:300]}")
                     print(f"    infrastructure error (attempt {attempt}): {errors[-1]}")
+                    continue
+                failed = model_failures(state / "incidents" / inc)
+                if not failed:
+                    break
+                # The model was never reached: not a result. Run the incident again from the start, once.
+                out = None
+                errors.append(f"model unavailable ({failed[0].get('agent')}): {failed[0].get('error')}")
+                print(f"    infrastructure error (attempt {attempt}): {errors[-1]}")
+                reset_incident(state, inc)
+            if out is None and errors and errors[-1].startswith("model unavailable"):
+                print(f"[{n}/{len(names)}] {name}: stopped, no row written: a model could not be reached. "
+                      "Fix Ollama, then rerun the same command; it resumes here.")
+                return 2
             row["wall_seconds"] = round(time.monotonic() - t0, 1)
             row["infra_errors"] = errors
             if out is None:
