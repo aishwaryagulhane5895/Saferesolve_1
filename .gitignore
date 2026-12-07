@@ -20,3 +20,8 @@ compose.env
 eval/
 scripts/
 docs/development_notes.md
+# Local-only docs
+docs/SAFERESOLVE_ADVANCED_DESIGN_CONTRIBUTIONS.md
+docs/SAFERESOLVE_ADVANCED_ENGINEERING_AUDIT.md
+docs/report_assitant.md
+docs/pipeline_files.md
