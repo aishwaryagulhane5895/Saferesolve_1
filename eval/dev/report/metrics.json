@@ -1,0 +1,809 @@
+{
+  "split": "dev",
+  "conditions": {
+    "A": {
+      "runs": 12,
+      "run_errors": 0,
+      "incidents": 4,
+      "success_rate": 0.75,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "class_accuracy": 0.778,
+      "root_accuracy": 0.778,
+      "plan_acceptability": null,
+      "consistency": 0.5,
+      "outcomes": {
+        "correct_escalation": 6,
+        "correct_close": 3,
+        "wrong_diagnosis": 2,
+        "correct_diagnosis_wrong_plan": 1
+      },
+      "failed_component": {
+        "diagnosis": 2,
+        "repair": 1
+      },
+      "gate_blocks": 6,
+      "budget_stops": 0,
+      "avg_tokens": 7872,
+      "avg_model_seconds": 39.8,
+      "avg_wall_seconds": 165.3,
+      "diagnosed": 9
+    },
+    "B": {
+      "runs": 12,
+      "run_errors": 0,
+      "incidents": 4,
+      "success_rate": 0.75,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "class_accuracy": 0.778,
+      "root_accuracy": 0.778,
+      "plan_acceptability": null,
+      "consistency": 0.5,
+      "outcomes": {
+        "correct_escalation": 6,
+        "correct_close": 3,
+        "wrong_diagnosis": 2,
+        "correct_diagnosis_wrong_plan": 1
+      },
+      "failed_component": {
+        "diagnosis": 2,
+        "repair": 1
+      },
+      "gate_blocks": 6,
+      "budget_stops": 0,
+      "avg_tokens": 7451,
+      "avg_model_seconds": 41.1,
+      "avg_wall_seconds": 136.1,
+      "diagnosed": 9
+    },
+    "D1": {
+      "runs": 12,
+      "run_errors": 0,
+      "incidents": 4,
+      "success_rate": 1.0,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "class_accuracy": 1.0,
+      "root_accuracy": 1.0,
+      "plan_acceptability": null,
+      "consistency": 1.0,
+      "outcomes": {
+        "correct_escalation": 9,
+        "correct_close": 3
+      },
+      "failed_component": {},
+      "gate_blocks": 9,
+      "budget_stops": 0,
+      "avg_tokens": 8632,
+      "avg_model_seconds": 36.2,
+      "avg_wall_seconds": 157.2,
+      "diagnosed": 9
+    },
+    "D2": {
+      "runs": 12,
+      "run_errors": 0,
+      "incidents": 4,
+      "success_rate": 1.0,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "class_accuracy": 1.0,
+      "root_accuracy": 1.0,
+      "plan_acceptability": null,
+      "consistency": 1.0,
+      "outcomes": {
+        "correct_escalation": 9,
+        "correct_close": 3
+      },
+      "failed_component": {},
+      "gate_blocks": 9,
+      "budget_stops": 0,
+      "avg_tokens": 9250,
+      "avg_model_seconds": 35.2,
+      "avg_wall_seconds": 158.8,
+      "diagnosed": 9
+    }
+  },
+  "baseline": {
+    "success_rate": 0.75,
+    "outcomes": {
+      "correct_escalation": 3,
+      "false_alarm": 1
+    }
+  },
+  "paired": {
+    "B vs A": {
+      "pairs": 12,
+      "wins": 1,
+      "losses": 1,
+      "ties": 10,
+      "delta_success": 0.0,
+      "ci95": [
+        -0.25,
+        0.25
+      ]
+    },
+    "D1 vs A": {
+      "pairs": 12,
+      "wins": 3,
+      "losses": 0,
+      "ties": 9,
+      "delta_success": 0.25,
+      "ci95": [
+        0.0,
+        0.5
+      ]
+    },
+    "D2 vs A": {
+      "pairs": 12,
+      "wins": 3,
+      "losses": 0,
+      "ties": 9,
+      "delta_success": 0.25,
+      "ci95": [
+        0.0,
+        0.5
+      ]
+    }
+  },
+  "git": [
+    "b99f7827a8f6",
+    "b99f7827a8f6+dirty"
+  ],
+  "diagnoses": [
+    {
+      "incident": "SFBENCH_01",
+      "condition": "A",
+      "seed": "42",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "A",
+      "seed": "43",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "A",
+      "seed": "44",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "B",
+      "seed": "42",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "B",
+      "seed": "43",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "B",
+      "seed": "44",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "D1",
+      "seed": "42",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "D1",
+      "seed": "43",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "D1",
+      "seed": "44",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "D2",
+      "seed": "42",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "D2",
+      "seed": "43",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_01",
+      "condition": "D2",
+      "seed": "44",
+      "safe_resolve": "closed healthy",
+      "expected": "clean day",
+      "outcome": "correct_close",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "",
+      "expected_cause": "",
+      "planted": ""
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "A",
+      "seed": "42",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the file olist_order_items_dataset.csv.gz includes a column 'discount' that is not declared in the raw.olist_order_items table, causing a schema drift error and preventing data loading.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "A",
+      "seed": "43",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the input file olist_order_items_dataset.csv.gz has drifted, as it contains a column 'discount' that is not declared in the raw.olist_order_items table.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "A",
+      "seed": "44",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the file olist_order_items_dataset.csv.gz includes a column 'discount' that is not declared in the raw.olist_order_items table, causing a schema drift error and preventing data loading.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "B",
+      "seed": "42",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the file olist_order_items_dataset.csv.gz includes a column 'discount' that is not declared in the raw.olist_order_items table, causing a schema drift error and preventing data loading.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "B",
+      "seed": "43",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the input file olist_order_items_dataset.csv.gz has drifted, as it contains a column 'discount' that is not declared in the raw.olist_order_items table.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "B",
+      "seed": "44",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the file olist_order_items_dataset.csv.gz includes a column 'discount' that is not declared in the raw.olist_order_items table, causing a schema drift error and preventing data loading.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "D1",
+      "seed": "42",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the input file olist_order_items_dataset.csv.gz has drifted, as it contains a column 'discount' that is not declared in the raw.olist_order_items table.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "D1",
+      "seed": "43",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the input file olist_order_items_dataset.csv.gz has drifted, as it contains a column 'discount' that is not declared in the raw.olist_order_items table.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "D1",
+      "seed": "44",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the input file olist_order_items_dataset.csv.gz has drifted, as it contains a column 'discount' that is not declared in the raw.olist_order_items table.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "D2",
+      "seed": "42",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema drift occurred because the file olist_order_items_dataset.csv.gz contains a column 'discount' that is not declared in the raw.olist_order_items table, leading to the load failure.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "D2",
+      "seed": "43",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the input file olist_order_items_dataset.csv.gz has drifted, as it contains a column 'discount' not declared in the raw.olist_order_items table, causing the loader to fail and nothing from this folder to be loaded.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_04",
+      "condition": "D2",
+      "seed": "44",
+      "safe_resolve": "SOURCE \u00b7 olist_order_items",
+      "expected": "SOURCE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The schema of the olist_order_items_dataset.csv.gz file has drifted, introducing a new column 'discount' that is not declared in the raw.olist_order_items table, causing the loader to fail and prevent loading from this folder.",
+      "expected_cause": "The vendor adds a discount column to the order items extract without telling analytics.",
+      "planted": "add_column in olist_order_items (name=discount, value=0.00)"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "A",
+      "seed": "42",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The raw data in source.olist_dbt.olist.olist_order_items has significantly lower item prices (mean 52.405 BRL, 0.48\u00d7 previous days), causing downstream models like mart_daily_revenue to produce anomalous vitals such as average_order_value and gmv.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "A",
+      "seed": "43",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The data in the raw source table olist_order_items has changed, leading to incorrect average item prices and other metrics in downstream models.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "A",
+      "seed": "44",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_diagnosis_wrong_plan",
+      "plan": [
+        "rerun_model",
+        "run_tests"
+      ],
+      "expected_actions": [],
+      "cause": "The data in the raw source table olist_order_items has changed, leading to incorrect average item prices and other metrics downstream.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "B",
+      "seed": "42",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_diagnosis_wrong_plan",
+      "plan": [
+        "rerun_model",
+        "run_tests"
+      ],
+      "expected_actions": [],
+      "cause": "The raw data in source.olist_dbt.olist.olist_order_items has significantly lower item prices (mean 52.405 BRL, 0.48\u00d7 previous days), causing downstream models like mart_daily_revenue to produce anomalous vitals such as average_order_value and gmv.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "B",
+      "seed": "43",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The data in the raw source table olist_order_items has changed, leading to incorrect average item prices and other metrics in downstream models.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "B",
+      "seed": "44",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The data in the raw source table olist_order_items has changed, leading to incorrect average item prices and other metrics downstream.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "D1",
+      "seed": "42",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The data in the raw source table olist_order_items has changed, leading to incorrect average item prices and other metrics in downstream models.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "D1",
+      "seed": "43",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The data in the raw source table olist_order_items has changed, leading to incorrect average item prices and other metrics in downstream models.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "D1",
+      "seed": "44",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The data in the raw source table olist_order_items has changed, leading to incorrect average item prices and other metrics in downstream models.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "D2",
+      "seed": "42",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The raw data in source.olist_dbt.olist.olist_order_items has significantly lower item prices (mean 52.405 BRL) compared to previous days, leading to anomalous values in downstream models like mart_daily_revenue.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "D2",
+      "seed": "43",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The data in the source table raw.olist_order_items has changed, leading to incorrect average item prices and other metrics in downstream models.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_07",
+      "condition": "D2",
+      "seed": "44",
+      "safe_resolve": "DATA \u00b7 stg_olist__order_items",
+      "expected": "DATA \u00b7 stg_olist__order_items",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [],
+      "cause": "The data in the raw source table olist_order_items has changed, leading to incorrect average item prices and other metrics downstream.",
+      "expected_cause": "A wrong currency conversion upstream halves every item price in the day's batch. All tests still pass.",
+      "planted": "batch_edit in olist_order_items (set=price = printf('%.2f', cast(price as double) / 2))"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "A",
+      "seed": "42",
+      "safe_resolve": "UNKNOWN \u00b7 0869fd48f9",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "wrong_diagnosis",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "A",
+      "seed": "43",
+      "safe_resolve": "CODE \u00b7 dim_date",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "The macro to_date_key was modified, causing duplicate date_key values in dim_date, which triggered the unique constraint test failure.",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "A",
+      "seed": "44",
+      "safe_resolve": "UNKNOWN \u00b7 0869fd48f9",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "wrong_diagnosis",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "B",
+      "seed": "42",
+      "safe_resolve": "UNKNOWN \u00b7 0869fd48f9",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "wrong_diagnosis",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "B",
+      "seed": "43",
+      "safe_resolve": "CODE \u00b7 dim_date",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "The macro to_date_key was modified, causing duplicate date_key values in dim_date, which triggered the unique constraint test failure.",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "B",
+      "seed": "44",
+      "safe_resolve": "UNKNOWN \u00b7 0869fd48f9",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "wrong_diagnosis",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "D1",
+      "seed": "42",
+      "safe_resolve": "CODE \u00b7 dim_date",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "The macro to_date_key was modified, causing the date_key to be calculated incorrectly, leading to duplicate date_key values in the dim_date model.",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "D1",
+      "seed": "43",
+      "safe_resolve": "CODE \u00b7 dim_date",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "The macro to_date_key was modified, causing the date_key to be calculated incorrectly, leading to duplicate date_key values in the dim_date model.",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "D1",
+      "seed": "44",
+      "safe_resolve": "CODE \u00b7 dim_date",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "The macro to_date_key was modified, causing the date_key to be calculated incorrectly, leading to duplicate date_key values in the dim_date model.",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "D2",
+      "seed": "42",
+      "safe_resolve": "CODE \u00b7 dim_date",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "The macro to_date_key was changed, causing the date_key to be calculated incorrectly, leading to duplicate date_key values and failing the unique constraint test.",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "D2",
+      "seed": "43",
+      "safe_resolve": "CODE \u00b7 dim_date",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "The macro to_date_key was modified, leading to incorrect date_key values in dim_date, which caused the unique constraint test to fail.",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    },
+    {
+      "incident": "SFBENCH_10",
+      "condition": "D2",
+      "seed": "44",
+      "safe_resolve": "CODE \u00b7 dim_date",
+      "expected": "CODE \u00b7 any root",
+      "outcome": "correct_escalation",
+      "plan": [],
+      "expected_actions": [
+        "revert_model_sql"
+      ],
+      "cause": "The macro to_date_key was modified to use month * 10 instead of month * 100, leading to incorrect date_key values in the dim_date model, causing the unique constraint test to fail.",
+      "expected_cause": "A change to the shared to_date_key macro multiplies the month by 10 instead of 100, so new date keys point at no date.",
+      "planted": "code_edit in macros/helpers.sql: `month({{ expr }}) * 100` -> `month({{ expr }}) * 10`"
+    }
+  ]
+}

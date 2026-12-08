@@ -16,9 +16,19 @@ data/
 .ground_truth/
 compose.env
 
-# evaluation runs (state, cards, runs.jsonl per condition and seed)
-eval/
-scripts/
+# evaluation runs: only the scored reports go into git (run state, cards and archive copies are large)
+eval/*
+!eval/dev/
+!eval/heldout/
+eval/dev/*
+eval/heldout/*
+!eval/dev/report/
+!eval/heldout/report/
+
+# demo recording: over GitHub's 100 MB file limit
+docs/demo/*.mp4
+
+scripts/old
 docs/development_notes.md
 # Local-only docs
 docs/SAFERESOLVE_ADVANCED_DESIGN_CONTRIBUTIONS.md
